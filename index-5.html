@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FizSmart — Физика сабақтары</title>
+<style>
+  :root {
+    --primary: #1a56db;
+    --primary-dark: #1e429f;
+    --secondary: #f97316;
+    --bg: #f0f4ff;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --success: #16a34a;
+    --danger: #dc2626;
+    --border: #e2e8f0;
+    --radius: 12px;
+    --shadow: 0 4px 24px rgba(26,86,219,0.10);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  /* ===== SCREENS ===== */
+  .screen { display: none; min-height: 100vh; }
+  .screen.active { display: flex; flex-direction: column; }
+
+  /* ===== LANDING ===== */
+  #screen-landing {
+    align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #1a56db 0%, #1e429f 100%);
+  }
+  .landing-box {
+    text-align: center; color: white; padding: 48px 32px;
+    max-width: 480px; width: 100%;
+  }
+  .landing-logo { font-size: 52px; margin-bottom: 8px; }
+  .landing-title { font-size: 2.4rem; font-weight: 800; letter-spacing: -1px; }
+  .landing-title span { color: #fbbf24; }
+  .landing-sub { font-size: 1.05rem; opacity: 0.85; margin: 12px 0 36px; }
+  .btn-group { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn { padding: 14px 32px; border-radius: 50px; font-size: 1rem; font-weight: 700;
+    cursor: pointer; border: none; transition: all .2s; }
+  .btn-white { background: white; color: var(--primary); }
+  .btn-white:hover { background: #e0e7ff; }
+  .btn-outline { background: transparent; color: white; border: 2px solid rgba(255,255,255,0.6); }
+  .btn-outline:hover { background: rgba(255,255,255,0.1); }
+
+  /* ===== AUTH ===== */
+  #screen-auth {
+    align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #1a56db 0%, #1e429f 100%);
+  }
+  .auth-card {
+    background: white; border-radius: 20px; padding: 40px 36px;
+    width: 100%; max-width: 400px; box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+  }
+  .auth-title { font-size: 1.5rem; font-weight: 800; margin-bottom: 4px; color: var(--primary); }
+  .auth-sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 24px; }
+  .form-group { margin-bottom: 16px; }
+  .form-group label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; color: var(--text); }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%; padding: 11px 14px; border: 1.5px solid var(--border);
+    border-radius: 8px; font-size: 0.95rem; outline: none; transition: border .2s;
+    color: var(--text);
+  }
+  .form-group input:focus, .form-group select:focus { border-color: var(--primary); }
+  .btn-primary { width: 100%; padding: 13px; background: var(--primary); color: white;
+    border: none; border-radius: 8px; font-size: 1rem; font-weight: 700; cursor: pointer; transition: background .2s; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+  .auth-toggle { text-align: center; margin-top: 16px; font-size: 0.9rem; color: var(--muted); }
+  .auth-toggle a { color: var(--primary); font-weight: 600; cursor: pointer; text-decoration: none; }
+  .auth-error { background: #fef2f2; color: var(--danger); padding: 10px 14px;
+    border-radius: 8px; font-size: 0.85rem; margin-bottom: 14px; display: none; }
+
+  /* ===== TEACHER DASHBOARD ===== */
+  #screen-teacher { background: var(--bg); }
+  .topbar {
+    background: white; padding: 14px 24px; display: flex; align-items: center;
+    justify-content: space-between; box-shadow: 0 1px 8px rgba(0,0,0,0.07); position: sticky; top: 0; z-index: 100;
+  }
+  .topbar-logo { font-size: 1.3rem; font-weight: 800; color: var(--primary); }
+  .topbar-logo span { color: var(--secondary); }
+  .topbar-user { display: flex; align-items: center; gap: 10px; }
+  .avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--primary);
+    color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.9rem; }
+  .btn-sm { padding: 7px 16px; border-radius: 6px; font-size: 0.85rem; font-weight: 600; cursor: pointer; border: none; }
+  .btn-danger { background: #fef2f2; color: var(--danger); }
+  .btn-danger:hover { background: #fee2e2; }
+
+  .teacher-main { padding: 28px 24px; max-width: 960px; margin: 0 auto; }
+  .section-title { font-size: 1.3rem; font-weight: 800; margin-bottom: 20px; color: var(--text); }
+
+  .lesson-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin-bottom: 32px; }
+  .lesson-card {
+    background: white; border-radius: var(--radius); padding: 20px;
+    box-shadow: var(--shadow); cursor: pointer; transition: transform .15s, box-shadow .15s;
+    border: 2px solid transparent;
+  }
+  .lesson-card:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(26,86,219,0.15); border-color: var(--primary); }
+  .lesson-card-title { font-size: 1rem; font-weight: 700; margin-bottom: 6px; }
+  .lesson-card-meta { font-size: 0.8rem; color: var(--muted); display: flex; gap: 8px; flex-wrap: wrap; }
+  .badge { padding: 2px 8px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; }
+  .badge-blue { background: #dbeafe; color: #1d4ed8; }
+  .badge-green { background: #dcfce7; color: #15803d; }
+  .badge-orange { background: #fff7ed; color: #c2410c; }
+
+  .new-lesson-btn {
+    display: flex; align-items: center; gap: 10px; background: white;
+    border: 2px dashed var(--primary); border-radius: var(--radius); padding: 20px;
+    cursor: pointer; color: var(--primary); font-weight: 700; font-size: 0.95rem;
+    transition: background .15s;
+  }
+  .new-lesson-btn:hover { background: #eff6ff; }
+  .plus-icon { width: 36px; height: 36px; background: var(--primary); color: white;
+    border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; }
+
+  /* ===== LESSON EDITOR ===== */
+  #screen-editor { background: var(--bg); }
+  .editor-topbar {
+    background: white; padding: 12px 20px; display: flex; align-items: center;
+    gap: 12px; box-shadow: 0 1px 8px rgba(0,0,0,0.07); position: sticky; top: 0; z-index: 100;
+  }
+  .editor-topbar input {
+    flex: 1; border: 1.5px solid var(--border); border-radius: 8px;
+    padding: 8px 12px; font-size: 1rem; font-weight: 600; outline: none;
+  }
+  .editor-topbar input:focus { border-color: var(--primary); }
+  .btn-green { background: var(--success); color: white; }
+  .btn-green:hover { background: #15803d; }
+  .btn-blue { background: var(--primary); color: white; }
+  .btn-blue:hover { background: var(--primary-dark); }
+  .btn-back { background: var(--bg); color: var(--text); border: 1.5px solid var(--border); }
+
+  .editor-body { display: flex; height: calc(100vh - 60px); overflow: hidden; }
+  .slides-panel {
+    width: 200px; min-width: 160px; background: #1e293b; overflow-y: auto;
+    padding: 12px 8px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .slide-thumb {
+    background: #334155; border-radius: 8px; padding: 10px 8px; cursor: pointer;
+    color: white; font-size: 0.75rem; min-height: 60px; display: flex; flex-direction: column;
+    justify-content: space-between; border: 2px solid transparent; transition: border .15s;
+    position: relative;
+  }
+  .slide-thumb.active { border-color: #60a5fa; }
+  .slide-thumb-num { font-size: 0.65rem; color: #94a3b8; }
+  .slide-thumb-title { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .slide-thumb-type { font-size: 0.65rem; color: #93c5fd; }
+  .add-slide-btn {
+    background: #334155; border-radius: 8px; padding: 10px; cursor: pointer;
+    color: #94a3b8; font-size: 0.8rem; text-align: center; border: 1.5px dashed #475569;
+    transition: background .15s;
+  }
+  .add-slide-btn:hover { background: #3f5168; color: white; }
+
+  .editor-main { flex: 1; overflow-y: auto; padding: 24px; }
+  .slide-editor-card {
+    background: white; border-radius: 16px; padding: 28px;
+    max-width: 720px; margin: 0 auto; box-shadow: var(--shadow);
+  }
+  .slide-type-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 20px; }
+  .type-tab {
+    padding: 7px 14px; border-radius: 20px; font-size: 0.8rem; font-weight: 600;
+    cursor: pointer; border: 1.5px solid var(--border); background: white; color: var(--muted);
+    transition: all .15s;
+  }
+  .type-tab.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+  .slide-fields { display: flex; flex-direction: column; gap: 14px; }
+  .field-label { font-size: 0.85rem; font-weight: 600; margin-bottom: 5px; color: var(--muted); }
+  .field-input, .field-textarea {
+    width: 100%; padding: 10px 13px; border: 1.5px solid var(--border);
+    border-radius: 8px; font-size: 0.95rem; outline: none; font-family: inherit; resize: vertical;
+  }
+  .field-input:focus, .field-textarea:focus { border-color: var(--primary); }
+  .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .option-row { display: flex; align-items: center; gap: 8px; }
+  .option-label { font-size: 0.8rem; font-weight: 700; width: 24px; height: 24px;
+    border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; flex-shrink: 0; }
+  .opt-A { background: #ef4444; }
+  .opt-B { background: #3b82f6; }
+  .opt-C { background: #f59e0b; }
+  .opt-D { background: #22c55e; }
+  .correct-answer-select { margin-top: 8px; }
+
+  /* Matching */
+  .matching-pairs { display: flex; flex-direction: column; gap: 8px; }
+  .matching-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: center; }
+  .add-pair-btn { background: #eff6ff; color: var(--primary); border: 1.5px dashed var(--primary);
+    border-radius: 8px; padding: 8px; font-size: 0.85rem; cursor: pointer; font-weight: 600; margin-top: 4px; }
+
+  /* ===== LIVE SESSION ===== */
+  #screen-live { background: #0f172a; }
+  .live-topbar {
+    background: #1e293b; padding: 14px 24px; display: flex; align-items: center;
+    justify-content: space-between; gap: 12px;
+  }
+  .live-title { color: white; font-size: 1.1rem; font-weight: 700; }
+  .code-display {
+    background: var(--secondary); color: white; padding: 8px 20px;
+    border-radius: 50px; font-size: 1.5rem; font-weight: 900; letter-spacing: 4px;
+  }
+  .live-body { flex: 1; padding: 20px; display: grid; grid-template-columns: 1fr 320px; gap: 20px;
+    max-width: 1200px; margin: 0 auto; width: 100%; }
+  .live-slide-area { background: #1e293b; border-radius: 16px; padding: 32px; color: white; }
+  .live-slide-title { font-size: 1.5rem; font-weight: 800; margin-bottom: 12px; }
+  .live-slide-body { font-size: 1rem; opacity: 0.8; margin-bottom: 24px; white-space: pre-wrap; }
+  .live-options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .live-option {
+    padding: 16px; border-radius: 10px; color: white; font-size: 1rem; font-weight: 700;
+    display: flex; align-items: center; gap: 10px; cursor: default;
+  }
+  .live-option-label { width: 32px; height: 32px; border-radius: 50%; background: rgba(255,255,255,0.2);
+    display: flex; align-items: center; justify-content: center; font-weight: 900; }
+
+  .students-panel { background: #1e293b; border-radius: 16px; padding: 20px; color: white; overflow-y: auto; }
+  .students-title { font-size: 0.9rem; font-weight: 700; color: #94a3b8; margin-bottom: 12px; }
+  .student-row { display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 10px; border-radius: 8px; margin-bottom: 6px; background: #334155; }
+  .student-name { font-size: 0.9rem; font-weight: 600; }
+  .student-status { font-size: 0.75rem; padding: 2px 8px; border-radius: 20px; font-weight: 600; }
+  .status-answered { background: #dcfce7; color: #15803d; }
+  .status-waiting { background: #fef3c7; color: #d97706; }
+
+  .live-controls { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+  .btn-live { padding: 10px 20px; border-radius: 8px; font-size: 0.9rem; font-weight: 700; cursor: pointer; border: none; }
+  .btn-next { background: var(--secondary); color: white; }
+  .btn-next:hover { background: #ea6c0a; }
+  .btn-end { background: var(--danger); color: white; }
+
+  .waiting-screen {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    color: white; gap: 20px; padding: 40px;
+  }
+  .waiting-code-box {
+    background: #1e293b; border-radius: 20px; padding: 40px 60px; text-align: center;
+  }
+  .waiting-label { font-size: 1rem; color: #94a3b8; margin-bottom: 8px; }
+  .waiting-code { font-size: 4rem; font-weight: 900; color: var(--secondary); letter-spacing: 8px; }
+  .waiting-url { font-size: 1rem; color: #60a5fa; margin-top: 8px; }
+  .students-joined { font-size: 1.1rem; color: #94a3b8; }
+  .students-joined span { color: white; font-weight: 700; font-size: 1.5rem; }
+  .students-list-preview { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 600px; }
+  .student-chip { background: #334155; color: white; padding: 6px 14px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; }
+  .btn-start-session { background: var(--success); color: white; padding: 16px 48px; border-radius: 50px;
+    font-size: 1.1rem; font-weight: 800; cursor: pointer; border: none; transition: background .2s; }
+  .btn-start-session:hover { background: #15803d; }
+
+  /* ===== STUDENT SCREENS ===== */
+  #screen-student-join {
+    align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #1a56db 0%, #1e429f 100%);
+  }
+  .join-card {
+    background: white; border-radius: 20px; padding: 40px 36px;
+    width: 100%; max-width: 400px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); text-align: center;
+  }
+  .join-logo { font-size: 2.5rem; margin-bottom: 4px; }
+  .join-title { font-size: 1.6rem; font-weight: 800; color: var(--primary); margin-bottom: 4px; }
+  .join-sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 24px; }
+  .code-input {
+    width: 100%; padding: 16px; text-align: center; font-size: 2rem; font-weight: 900;
+    letter-spacing: 6px; border: 2px solid var(--border); border-radius: 12px; outline: none;
+    color: var(--primary); text-transform: uppercase;
+  }
+  .code-input:focus { border-color: var(--primary); }
+
+  #screen-student-wait {
+    background: linear-gradient(135deg, #1a56db 0%, #1e429f 100%);
+    align-items: center; justify-content: center; color: white; text-align: center;
+  }
+  .wait-box { padding: 40px; }
+  .wait-title { font-size: 1.5rem; font-weight: 800; margin-bottom: 8px; }
+  .wait-name { font-size: 2rem; font-weight: 900; color: #fbbf24; }
+  .wait-msg { font-size: 1rem; opacity: 0.8; margin-top: 16px; }
+  .pulse { animation: pulse 1.5s infinite; }
+  @keyframes pulse { 0%,100%{opacity:.6} 50%{opacity:1} }
+
+  #screen-student-answer { background: var(--bg); }
+  .student-topbar {
+    background: white; padding: 12px 20px; display: flex; align-items: center;
+    justify-content: space-between; box-shadow: 0 1px 8px rgba(0,0,0,0.07);
+  }
+  .student-info { font-size: 0.9rem; color: var(--muted); }
+  .student-info strong { color: var(--primary); }
+
+  .answer-body { flex: 1; padding: 24px; display: flex; flex-direction: column; align-items: center; }
+  .question-card {
+    background: white; border-radius: 16px; padding: 28px; width: 100%; max-width: 640px;
+    box-shadow: var(--shadow); margin-bottom: 20px;
+  }
+  .q-num { font-size: 0.8rem; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+  .q-title { font-size: 1.2rem; font-weight: 800; margin-bottom: 8px; }
+  .q-body { font-size: 0.95rem; color: var(--muted); white-space: pre-wrap; }
+
+  .answer-options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; max-width: 640px; }
+  .answer-btn {
+    padding: 18px; border-radius: 12px; color: white; font-size: 1rem; font-weight: 700;
+    cursor: pointer; border: none; display: flex; align-items: center; gap: 10px;
+    transition: transform .1s, opacity .15s;
+  }
+  .answer-btn:hover { transform: scale(1.02); }
+  .answer-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+  .answer-btn.selected { outline: 4px solid white; box-shadow: 0 0 0 6px rgba(255,255,255,0.3); }
+  .ans-A { background: #ef4444; }
+  .ans-B { background: #3b82f6; }
+  .ans-C { background: #f59e0b; }
+  .ans-D { background: #22c55e; }
+
+  .open-answer-area { width: 100%; max-width: 640px; }
+  .open-answer-area textarea {
+    width: 100%; padding: 16px; border: 2px solid var(--border); border-radius: 12px;
+    font-size: 1rem; font-family: inherit; resize: vertical; min-height: 120px; outline: none;
+  }
+  .open-answer-area textarea:focus { border-color: var(--primary); }
+  .submit-btn {
+    width: 100%; margin-top: 12px; padding: 14px; background: var(--primary); color: white;
+    border: none; border-radius: 10px; font-size: 1rem; font-weight: 700; cursor: pointer; transition: background .2s;
+  }
+  .submit-btn:hover { background: var(--primary-dark); }
+
+  /* Matching */
+  .matching-student { width: 100%; max-width: 640px; }
+  .matching-student-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; align-items: center; }
+  .matching-left { padding: 10px 14px; background: #eff6ff; border-radius: 8px; font-weight: 600; font-size: 0.95rem; }
+  .matching-select { padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 0.9rem; width: 100%; }
+
+  /* Exit ticket */
+  .exit-stars { display: flex; gap: 10px; justify-content: center; font-size: 2.5rem; margin: 12px 0; }
+  .star { cursor: pointer; opacity: 0.3; transition: opacity .15s; }
+  .star.active { opacity: 1; }
+
+  /* Answered state */
+  .answered-box {
+    text-align: center; padding: 40px; color: var(--success);
+  }
+  .answered-icon { font-size: 4rem; margin-bottom: 12px; }
+  .answered-text { font-size: 1.3rem; font-weight: 700; }
+
+  /* Kahoot-style timer */
+  .kahoot-timer {
+    font-size: 3rem; font-weight: 900; color: var(--secondary); text-align: center;
+    margin-bottom: 12px;
+  }
+
+  /* Results screen */
+  #screen-results { background: #0f172a; }
+  .results-body { flex: 1; padding: 32px; max-width: 800px; margin: 0 auto; width: 100%; }
+  .results-title { color: white; font-size: 1.8rem; font-weight: 800; margin-bottom: 24px; text-align: center; }
+  .results-table { width: 100%; border-collapse: collapse; }
+  .results-table th { background: #1e293b; color: #94a3b8; padding: 12px 16px; text-align: left; font-size: 0.85rem; border-radius: 0; }
+  .results-table td { background: #1e293b; color: white; padding: 12px 16px; border-bottom: 1px solid #334155; }
+  .results-table tr:hover td { background: #263548; }
+  .results-answer { font-size: 0.85rem; color: #94a3b8; }
+
+  /* Modal */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+    align-items: center; justify-content: center; z-index: 1000;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal-card { background: white; border-radius: 16px; padding: 32px; max-width: 400px; width: 90%; }
+  .modal-title { font-size: 1.2rem; font-weight: 800; margin-bottom: 16px; }
+  .modal-buttons { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+
+  /* Spinner */
+  .spinner { width: 20px; height: 20px; border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: white; border-radius: 50%; animation: spin .6s linear infinite; display: inline-block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .hidden { display: none !important; }
+  @media (max-width: 600px) {
+    .live-body { grid-template-columns: 1fr; }
+    .answer-options { grid-template-columns: 1fr; }
+    .options-grid { grid-template-columns: 1fr; }
+    .editor-body { flex-direction: column; }
+    .slides-panel { width: 100%; min-height: 80px; flex-direction: row; overflow-x: auto; }
+    .slide-thumb { min-width: 100px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== LANDING ==================== -->
+<div id="screen-landing" class="screen active">
+  <div class="landing-box">
+    <div class="landing-logo">⚡</div>
+    <div class="landing-title">Fiz<span>Smart</span></div>
+    <div class="landing-sub">Физика сабақтарына арналған интерактивті платформа</div>
+    <div class="btn-group">
+      <button class="btn btn-white" onclick="showAuth('teacher')">🧑‍🏫 Мұғалім</button>
+      <button class="btn btn-outline" onclick="showStudentJoin()">🎓 Оқушы</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== AUTH ==================== -->
+<div id="screen-auth" class="screen">
+  <div class="auth-card">
+    <div class="auth-title" id="auth-title">Мұғалім кіру</div>
+    <div class="auth-sub" id="auth-sub">FizSmart платформасына қош келдіңіз</div>
+    <div class="auth-error" id="auth-error"></div>
+    <div class="form-group" id="auth-name-group" style="display:none">
+      <label>Аты-жөні</label>
+      <input id="auth-name" type="text" placeholder="Мысалы: Айгүл Серікова">
+    </div>
+    <div class="form-group">
+      <label>Email</label>
+      <input id="auth-email" type="email" placeholder="email@mail.com">
+    </div>
+    <div class="form-group">
+      <label>Құпиясөз</label>
+      <input id="auth-password" type="password" placeholder="Кемінде 6 символ">
+    </div>
+    <button class="btn-primary" id="auth-btn" onclick="doAuth()">Кіру</button>
+    <div class="auth-toggle">
+      <span id="auth-toggle-text">Тіркелмегенсіз бе? </span>
+      <a onclick="toggleAuthMode()" id="auth-toggle-link">Тіркелу</a>
+    </div>
+    <div style="margin-top:16px;text-align:center">
+      <a onclick="showScreen('screen-landing')" style="color:var(--muted);font-size:0.85rem;cursor:pointer">← Артқа</a>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== TEACHER DASHBOARD ==================== -->
+<div id="screen-teacher" class="screen">
+  <div class="topbar">
+    <div class="topbar-logo">Fiz<span>Smart</span></div>
+    <div class="topbar-user">
+      <div class="avatar" id="teacher-avatar">М</div>
+      <span id="teacher-name-display" style="font-size:0.9rem;font-weight:600"></span>
+      <button class="btn-sm btn-danger" onclick="doLogout()">Шығу</button>
+    </div>
+  </div>
+  <div class="teacher-main">
+    <div class="section-title">📚 Менің сабақтарым</div>
+    <div class="lesson-grid" id="lesson-grid">
+      <div class="new-lesson-btn" onclick="createNewLesson()">
+        <div class="plus-icon">+</div>
+        Жаңа сабақ жасау
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== LESSON EDITOR ==================== -->
+<div id="screen-editor" class="screen">
+  <div class="editor-topbar">
+    <button class="btn-sm btn-back" onclick="backToDashboard()">← Артқа</button>
+    <input id="lesson-title-input" type="text" placeholder="Сабақ атауы...">
+    <button class="btn-sm btn-blue" onclick="addSlide()">+ Слайд</button>
+    <button class="btn-sm btn-green" onclick="saveLesson()">💾 Сақтау</button>
+    <button class="btn-sm" style="background:#8b5cf6;color:white;" onclick="startSession()">▶ Бастау</button>
+  </div>
+  <div class="editor-body">
+    <div class="slides-panel" id="slides-panel"></div>
+    <div class="editor-main">
+      <div class="slide-editor-card" id="slide-editor">
+        <div style="color:var(--muted);text-align:center;padding:40px;">Слайд қосыңыз немесе таңдаңыз</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== LIVE SESSION (TEACHER) ==================== -->
+<div id="screen-live" class="screen">
+  <!-- Waiting for students -->
+  <div id="waiting-view">
+    <div class="topbar" style="background:#1e293b">
+      <div class="topbar-logo" style="color:white">Fiz<span style="color:var(--secondary)">Smart</span> <span style="font-size:0.85rem;color:#94a3b8;font-weight:400">— Сабақ күту...</span></div>
+      <button class="btn-sm btn-danger" onclick="endSession()">✕ Аяқтау</button>
+    </div>
+    <div class="waiting-screen">
+      <div class="waiting-code-box">
+        <div class="waiting-label">Оқушылар осы кодты енгізеді:</div>
+        <div class="waiting-code" id="waiting-code-display">------</div>
+        <div class="waiting-url">fizsmart.netlify.app</div>
+      </div>
+      <div class="students-joined">Қосылды: <span id="joined-count">0</span> оқушы</div>
+      <div class="students-list-preview" id="students-list-preview"></div>
+      <button class="btn-start-session" onclick="startPresenting()">▶ Сабақты бастау</button>
+    </div>
+  </div>
+
+  <!-- Active slide view -->
+  <div id="presenting-view" class="hidden">
+    <div class="live-topbar">
+      <div class="live-title" id="live-lesson-title">Сабақ</div>
+      <div class="code-display" id="live-code-display">------</div>
+      <div style="color:#94a3b8;font-size:0.85rem;" id="live-answered-count">0/0 жауап берді</div>
+      <button class="btn-sm btn-danger" onclick="endSession()">✕ Аяқтау</button>
+    </div>
+    <div class="live-body">
+      <div>
+        <div class="live-slide-area" id="live-slide-preview">
+          <!-- Dynamic slide content -->
+        </div>
+        <div class="live-controls">
+          <button class="btn-live btn-next" onclick="nextSlide()">Келесі →</button>
+          <button class="btn-live btn-end" onclick="endSession()">Сабақты аяқтау</button>
+        </div>
+      </div>
+      <div class="students-panel">
+        <div class="students-title">ОҚУШЫЛАР</div>
+        <div id="live-students-list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== RESULTS ==================== -->
+<div id="screen-results" class="screen">
+  <div class="topbar" style="background:#1e293b">
+    <div class="topbar-logo" style="color:white">Fiz<span style="color:var(--secondary)">Smart</span> — Нәтижелер</div>
+    <button class="btn-sm btn-blue" onclick="showScreen('screen-teacher')">Басты бетке</button>
+  </div>
+  <div class="results-body">
+    <div class="results-title">📊 Сабақ нәтижелері</div>
+    <table class="results-table" id="results-table">
+      <thead><tr><th>#</th><th>Оқушы</th><th>Сұрақтар</th><th>Жауаптар</th></tr></thead>
+      <tbody id="results-tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ==================== STUDENT: JOIN ==================== -->
+<div id="screen-student-join" class="screen">
+  <div class="join-card">
+    <div class="join-logo">⚡</div>
+    <div class="join-title">FizSmart</div>
+    <div class="join-sub">Сабаққа қосылу үшін кодты енгізіңіз</div>
+    <div class="form-group">
+      <input class="code-input" id="join-code-input" type="text" maxlength="6" placeholder="000000" oninput="this.value=this.value.toUpperCase()">
+    </div>
+    <div class="form-group">
+      <input class="field-input" id="join-name-input" type="text" placeholder="Атыңыз (мысалы: Айдана)">
+    </div>
+    <div class="auth-error" id="join-error"></div>
+    <button class="btn-primary" onclick="joinSession()" style="margin-top:8px">Қосылу →</button>
+    <div style="margin-top:16px;text-align:center">
+      <a onclick="showScreen('screen-landing')" style="color:var(--muted);font-size:0.85rem;cursor:pointer">← Артқа</a>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== STUDENT: WAIT ==================== -->
+<div id="screen-student-wait" class="screen">
+  <div class="wait-box">
+    <div style="font-size:3rem;margin-bottom:16px;">⚡</div>
+    <div class="wait-title">Сабаққа қосылдыңыз!</div>
+    <div class="wait-name" id="student-wait-name"></div>
+    <div class="wait-msg pulse">Мұғалім сабақты бастауын күтіңіз...</div>
+  </div>
+</div>
+
+<!-- ==================== STUDENT: ANSWER ==================== -->
+<div id="screen-student-answer" class="screen">
+  <div class="student-topbar">
+    <div class="topbar-logo">Fiz<span style="color:var(--secondary)">Smart</span></div>
+    <div class="student-info">Оқушы: <strong id="student-answer-name"></strong></div>
+  </div>
+  <div class="answer-body" id="answer-body">
+    <!-- Dynamic question content -->
+  </div>
+</div>
+
+<!-- ==================== ADD SLIDE MODAL ==================== -->
+<div class="modal-overlay" id="modal-slide-type">
+  <div class="modal-card">
+    <div class="modal-title">Слайд түрін таңдаңыз</div>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <button class="btn-primary" onclick="selectSlideType('info')" style="background:#1a56db">📋 Ақпараттық слайд</button>
+      <button class="btn-primary" onclick="selectSlideType('test')" style="background:#8b5cf6">✅ Тест (4 жауап)</button>
+      <button class="btn-primary" onclick="selectSlideType('kahoot')" style="background:#f97316">🎮 Kahoot ойын</button>
+      <button class="btn-primary" onclick="selectSlideType('open')" style="background:#0891b2">✏️ Ашық жауап</button>
+      <button class="btn-primary" onclick="selectSlideType('matching')" style="background:#16a34a">🔗 Сәйкестендіру</button>
+      <button class="btn-primary" onclick="selectSlideType('exit')" style="background:#dc2626">🚪 Шығу билеті</button>
+    </div>
+    <div class="modal-buttons">
+      <button class="btn-sm btn-back" onclick="closeModal('modal-slide-type')">Болдырмау</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, updateProfile }
+  from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+import { getFirestore, doc, setDoc, getDoc, addDoc, collection, onSnapshot, updateDoc, deleteDoc, query, where, getDocs, serverTimestamp }
+  from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAGyonyXv13UES8Taco8e2hr59mmM7X_Ts",
+  authDomain: "fizsmart.firebaseapp.com",
+  projectId: "fizsmart",
+  storageBucket: "fizsmart.firebasestorage.app",
+  messagingSenderId: "507248698608",
+  appId: "1:507248698608:web:89880d38758fcdea740e35",
+  measurementId: "G-RZXTVSWSSC"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+// ===== STATE =====
+let currentUser = null;
+let lessons = [];
+let currentLesson = null;
+let currentSlideIndex = 0;
+let sessionCode = null;
+let sessionId = null;
+let sessionUnsubscribe = null;
+let studentsUnsubscribe = null;
+let answersUnsubscribe = null;
+let isAuthLogin = true; // true=login, false=register
+let studentName = null;
+let studentSessionId = null;
+let studentCode = null;
+
+// ===== UTILS =====
+window.showScreen = function(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+};
+window.closeModal = function(id) {
+  document.getElementById(id).classList.remove('open');
+};
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function showError(id, msg) {
+  const el = document.getElementById(id);
+  el.textContent = msg; el.style.display = 'block';
+}
+function hideError(id) { document.getElementById(id).style.display = 'none'; }
+function generateCode() {
+  return Math.floor(100000 + Math.random() * 900000).toString();
+}
+function slideTypeLabel(type) {
+  const map = { info:'Ақпарат', test:'Тест', kahoot:'Kahoot', open:'Ашық', matching:'Сәйкес', exit:'Шығу' };
+  return map[type] || type;
+}
+
+// ===== AUTH =====
+window.showAuth = function(role) {
+  showScreen('screen-auth');
+  isAuthLogin = true;
+  updateAuthUI();
+};
+window.showStudentJoin = function() { showScreen('screen-student-join'); };
+
+window.toggleAuthMode = function() {
+  isAuthLogin = !isAuthLogin;
+  updateAuthUI();
+};
+function updateAuthUI() {
+  document.getElementById('auth-title').textContent = isAuthLogin ? 'Мұғалім кіру' : 'Тіркелу';
+  document.getElementById('auth-sub').textContent = isAuthLogin ? 'Аккаунтыңызға кіріңіз' : 'Жаңа аккаунт жасаңыз';
+  document.getElementById('auth-btn').textContent = isAuthLogin ? 'Кіру' : 'Тіркелу';
+  document.getElementById('auth-toggle-text').textContent = isAuthLogin ? 'Тіркелмегенсіз бе? ' : 'Аккаунтыңыз бар ма? ';
+  document.getElementById('auth-toggle-link').textContent = isAuthLogin ? 'Тіркелу' : 'Кіру';
+  document.getElementById('auth-name-group').style.display = isAuthLogin ? 'none' : 'block';
+  hideError('auth-error');
+}
+
+window.doAuth = async function() {
+  const email = document.getElementById('auth-email').value.trim();
+  const password = document.getElementById('auth-password').value;
+  const name = document.getElementById('auth-name').value.trim();
+  hideError('auth-error');
+  if (!email || !password) { showError('auth-error', 'Email мен құпиясөзді енгізіңіз'); return; }
+  const btn = document.getElementById('auth-btn');
+  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>';
+  try {
+    if (isAuthLogin) {
+      await signInWithEmailAndPassword(auth, email, password);
+    } else {
+      if (!name) { showError('auth-error', 'Атыңызды енгізіңіз'); btn.disabled=false; btn.textContent='Тіркелу'; return; }
+      const cred = await createUserWithEmailAndPassword(auth, email, password);
+      await updateProfile(cred.user, { displayName: name });
+      await setDoc(doc(db, 'teachers', cred.user.uid), { name, email, createdAt: serverTimestamp() });
+    }
+    // onAuthStateChanged will handle navigation
+  } catch(e) {
+    const msgs = {
+      'auth/user-not-found': 'Email табылмады',
+      'auth/wrong-password': 'Құпиясөз қате',
+      'auth/email-already-in-use': 'Бұл email тіркелген',
+      'auth/weak-password': 'Құпиясөз тым қысқа (кемінде 6 символ)',
+      'auth/invalid-email': 'Email дұрыс емес',
+      'auth/invalid-credential': 'Email немесе құпиясөз қате',
+    };
+    showError('auth-error', msgs[e.code] || e.message);
+    btn.disabled = false; btn.textContent = isAuthLogin ? 'Кіру' : 'Тіркелу';
+  }
+};
+
+window.doLogout = async function() {
+  await signOut(auth);
+  showScreen('screen-landing');
+};
+
+onAuthStateChanged(auth, async (user) => {
+  if (user) {
+    currentUser = user;
+    const name = user.displayName || user.email.split('@')[0];
+    document.getElementById('teacher-name-display').textContent = name;
+    document.getElementById('teacher-avatar').textContent = name[0].toUpperCase();
+    showScreen('screen-teacher');
+    loadLessons();
+  }
+});
+
+// ===== LESSONS =====
+async function loadLessons() {
+  const q = query(collection(db, 'lessons'), where('teacherId', '==', currentUser.uid));
+  onSnapshot(q, (snap) => {
+    lessons = [];
+    snap.forEach(d => lessons.push({ id: d.id, ...d.data() }));
+    renderLessonGrid();
+  });
+}
+
+function renderLessonGrid() {
+  const grid = document.getElementById('lesson-grid');
+  const newBtn = `<div class="new-lesson-btn" onclick="createNewLesson()"><div class="plus-icon">+</div>Жаңа сабақ жасау</div>`;
+  let cards = lessons.map(l => `
+    <div class="lesson-card" onclick="openLesson('${l.id}')">
+      <div class="lesson-card-title">${l.title || 'Атаусыз сабақ'}</div>
+      <div class="lesson-card-meta">
+        <span class="badge badge-blue">${(l.slides||[]).length} слайд</span>
+        <span class="badge badge-green">${l.subject || 'Физика'}</span>
+      </div>
+    </div>
+  `).join('');
+  grid.innerHTML = cards + newBtn;
+}
+
+window.createNewLesson = function() {
+  currentLesson = { title: '', slides: [], teacherId: currentUser.uid, subject: 'Физика' };
+  currentSlideIndex = -1;
+  renderEditor();
+  showScreen('screen-editor');
+};
+
+window.openLesson = function(id) {
+  currentLesson = lessons.find(l => l.id === id);
+  if (!currentLesson) return;
+  currentLesson = JSON.parse(JSON.stringify(currentLesson)); // deep copy
+  currentSlideIndex = currentLesson.slides.length > 0 ? 0 : -1;
+  renderEditor();
+  showScreen('screen-editor');
+};
+
+window.backToDashboard = function() {
+  if (confirm('Өзгерістер сақталмауы мүмкін. Шығасыз ба?')) showScreen('screen-teacher');
+};
+
+// ===== EDITOR =====
+function renderEditor() {
+  document.getElementById('lesson-title-input').value = currentLesson.title || '';
+  renderSlidesPanel();
+  renderSlideEditor();
+}
+
+function renderSlidesPanel() {
+  const panel = document.getElementById('slides-panel');
+  const slides = currentLesson.slides || [];
+  let html = slides.map((s, i) => `
+    <div class="slide-thumb ${i===currentSlideIndex?'active':''}" onclick="selectSlide(${i})">
+      <div class="slide-thumb-num">${i+1}</div>
+      <div class="slide-thumb-title">${s.title || '(атаусыз)'}</div>
+      <div class="slide-thumb-type">${slideTypeLabel(s.type)}</div>
+    </div>
+  `).join('');
+  html += `<div class="add-slide-btn" onclick="addSlide()">+ Слайд</div>`;
+  panel.innerHTML = html;
+}
+
+window.selectSlide = function(i) {
+  saveCurrentSlide();
+  currentSlideIndex = i;
+  renderSlidesPanel();
+  renderSlideEditor();
+};
+
+window.addSlide = function() { openModal('modal-slide-type'); };
+
+window.selectSlideType = function(type) {
+  closeModal('modal-slide-type');
+  saveCurrentSlide();
+  const newSlide = { type, title: '', body: '', options: ['','','',''], correct: 0, pairs: [['','']], timer: 20, stars: 0 };
+  currentLesson.slides = currentLesson.slides || [];
+  currentLesson.slides.push(newSlide);
+  currentSlideIndex = currentLesson.slides.length - 1;
+  renderSlidesPanel();
+  renderSlideEditor();
+};
+
+function saveCurrentSlide() {
+  if (currentSlideIndex < 0 || !currentLesson.slides[currentSlideIndex]) return;
+  const slide = currentLesson.slides[currentSlideIndex];
+  // Read from DOM
+  const titleEl = document.getElementById('slide-title');
+  const bodyEl = document.getElementById('slide-body');
+  if (titleEl) slide.title = titleEl.value;
+  if (bodyEl) slide.body = bodyEl.value;
+  if (slide.type === 'test' || slide.type === 'kahoot') {
+    ['A','B','C','D'].forEach((l,i) => {
+      const el = document.getElementById(`opt-${l}`);
+      if (el) slide.options[i] = el.value;
+    });
+    const correctEl = document.getElementById('correct-select');
+    if (correctEl) slide.correct = parseInt(correctEl.value);
+    const timerEl = document.getElementById('slide-timer');
+    if (timerEl) slide.timer = parseInt(timerEl.value) || 20;
+  }
+  if (slide.type === 'matching') {
+    slide.pairs = [];
+    document.querySelectorAll('.pair-left').forEach((el, i) => {
+      const right = document.querySelector(`.pair-right[data-idx="${i}"]`);
+      slide.pairs.push([el.value, right ? right.value : '']);
+    });
+  }
+}
+
+function renderSlideEditor() {
+  const container = document.getElementById('slide-editor');
+  if (currentSlideIndex < 0 || !currentLesson.slides[currentSlideIndex]) {
+    container.innerHTML = `<div style="color:var(--muted);text-align:center;padding:40px;">Слайд қосыңыз немесе таңдаңыз</div>`;
+    return;
+  }
+  const slide = currentLesson.slides[currentSlideIndex];
+  const type = slide.type;
+
+  let html = `
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+      <div style="font-weight:800;font-size:1rem;">Слайд ${currentSlideIndex+1} — ${slideTypeLabel(type)}</div>
+      <button onclick="deleteSlide(${currentSlideIndex})" style="background:#fef2f2;color:var(--danger);border:none;border-radius:6px;padding:5px 12px;cursor:pointer;font-size:0.85rem;">🗑 Өшіру</button>
+    </div>
+    <div class="slide-fields">
+      <div>
+        <div class="field-label">Тақырып / Сұрақ</div>
+        <input class="field-input" id="slide-title" value="${slide.title||''}" placeholder="Сұрақты жазыңыз...">
+      </div>
+      <div>
+        <div class="field-label">Мәтін / Сипаттама</div>
+        <textarea class="field-textarea" id="slide-body" rows="3" placeholder="Қосымша мәтін...">${slide.body||''}</textarea>
+      </div>
+  `;
+
+  if (type === 'test' || type === 'kahoot') {
+    const labels = ['A','B','C','D'];
+    const colors = ['#ef4444','#3b82f6','#f59e0b','#22c55e'];
+    html += `<div><div class="field-label">Жауап нұсқалары</div><div class="options-grid">`;
+    labels.forEach((l,i) => {
+      html += `<div class="option-row">
+        <div class="option-label" style="background:${colors[i]}">${l}</div>
+        <input class="field-input" id="opt-${l}" value="${(slide.options||[])[i]||''}" placeholder="${l} нұсқасы">
+      </div>`;
+    });
+    html += `</div></div>
+      <div class="correct-answer-select">
+        <div class="field-label">Дұрыс жауап</div>
+        <select class="field-input" id="correct-select">
+          ${labels.map((l,i)=>`<option value="${i}" ${slide.correct===i?'selected':''}>${l}</option>`).join('')}
+        </select>
+      </div>`;
+    if (type === 'kahoot') {
+      html += `<div><div class="field-label">Уақыт (секунд)</div>
+        <input class="field-input" id="slide-timer" type="number" value="${slide.timer||20}" min="5" max="120"></div>`;
+    }
+  }
+
+  if (type === 'matching') {
+    const pairs = slide.pairs || [['','']];
+    html += `<div><div class="field-label">Сәйкестендіру жұптары</div>
+      <div class="matching-pairs" id="matching-pairs">`;
+    pairs.forEach((p,i) => {
+      html += `<div class="matching-pair">
+        <input class="field-input pair-left" value="${p[0]||''}" placeholder="Сол жақ...">
+        <input class="field-input pair-right" data-idx="${i}" value="${p[1]||''}" placeholder="Оң жақ...">
+      </div>`;
+    });
+    html += `</div>
+      <div class="add-pair-btn" onclick="addPair()">+ Жұп қосу</div></div>`;
+  }
+
+  if (type === 'open') {
+    html += `<div style="color:var(--muted);font-size:0.85rem;padding:10px;background:#f8fafc;border-radius:8px;">
+      ℹ️ Оқушылар бос жауап жазады. Мұғалім жауаптарды реалды уақытта көре алады.</div>`;
+  }
+
+  if (type === 'exit') {
+    html += `<div style="color:var(--muted);font-size:0.85rem;padding:10px;background:#f8fafc;border-radius:8px;">
+      ℹ️ Оқушылар сабақты 1-5 жұлдызбен бағалайды және пікір жазады.</div>`;
+  }
+
+  html += `</div>`;
+  container.innerHTML = html;
+}
+
+window.deleteSlide = function(i) {
+  if (!confirm('Слайдты өшіресіз бе?')) return;
+  currentLesson.slides.splice(i, 1);
+  currentSlideIndex = Math.min(currentSlideIndex, currentLesson.slides.length - 1);
+  renderSlidesPanel();
+  renderSlideEditor();
+};
+
+window.addPair = function() {
+  saveCurrentSlide();
+  currentLesson.slides[currentSlideIndex].pairs.push(['','']);
+  renderSlideEditor();
+};
+
+window.saveLesson = async function() {
+  saveCurrentSlide();
+  currentLesson.title = document.getElementById('lesson-title-input').value || 'Атаусыз сабақ';
+  currentLesson.updatedAt = new Date().toISOString();
+  currentLesson.teacherId = currentUser.uid;
+  try {
+    if (currentLesson.id) {
+      await setDoc(doc(db, 'lessons', currentLesson.id), currentLesson);
+    } else {
+      const ref = await addDoc(collection(db, 'lessons'), currentLesson);
+      currentLesson.id = ref.id;
+    }
+    alert('✅ Сабақ сақталды!');
+  } catch(e) { alert('Қате: ' + e.message); }
+};
+
+// ===== SESSION =====
+window.startSession = async function() {
+  saveCurrentSlide();
+  currentLesson.title = document.getElementById('lesson-title-input').value || 'Атаусыз сабақ';
+  if (!currentLesson.slides || currentLesson.slides.length === 0) {
+    alert('Алдымен кем дегенде 1 слайд қосыңыз!'); return;
+  }
+  await window.saveLesson();
+  sessionCode = generateCode();
+  currentSlideIndex = 0;
+
+  const sessionData = {
+    code: sessionCode,
+    lessonId: currentLesson.id,
+    lessonTitle: currentLesson.title,
+    teacherId: currentUser.uid,
+    slides: currentLesson.slides,
+    currentSlide: 0,
+    status: 'waiting',
+    startedAt: serverTimestamp(),
+  };
+  const ref = await addDoc(collection(db, 'sessions'), sessionData);
+  sessionId = ref.id;
+
+  document.getElementById('waiting-code-display').textContent = sessionCode;
+  showScreen('screen-live');
+  document.getElementById('waiting-view').style.display = '';
+  document.getElementById('presenting-view').classList.add('hidden');
+
+  // Listen for students joining
+  studentsUnsubscribe = onSnapshot(collection(db, 'sessions', sessionId, 'students'), (snap) => {
+    const count = snap.size;
+    document.getElementById('joined-count').textContent = count;
+    let chips = '';
+    snap.forEach(d => { chips += `<div class="student-chip">${d.data().name}</div>`; });
+    document.getElementById('students-list-preview').innerHTML = chips;
+  });
+};
+
+window.startPresenting = async function() {
+  await updateDoc(doc(db, 'sessions', sessionId), { status: 'active', currentSlide: 0 });
+  document.getElementById('waiting-view').style.display = 'none';
+  document.getElementById('presenting-view').classList.remove('hidden');
+  document.getElementById('live-lesson-title').textContent = currentLesson.title;
+  document.getElementById('live-code-display').textContent = sessionCode;
+  renderLiveSlide();
+  listenLiveAnswers();
+};
+
+function renderLiveSlide() {
+  const slide = currentLesson.slides[currentSlideIndex];
+  if (!slide) return;
+  const container = document.getElementById('live-slide-preview');
+  const colors = ['#ef4444','#3b82f6','#f59e0b','#22c55e'];
+  const labels = ['A','B','C','D'];
+  let html = `
+    <div style="font-size:0.8rem;color:#94a3b8;margin-bottom:6px;">${currentSlideIndex+1} / ${currentLesson.slides.length} — ${slideTypeLabel(slide.type)}</div>
+    <div class="live-slide-title">${slide.title || ''}</div>
+    <div class="live-slide-body">${slide.body || ''}</div>
+  `;
+  if (slide.type === 'test' || slide.type === 'kahoot') {
+    html += `<div class="live-options">`;
+    (slide.options||[]).forEach((opt,i) => {
+      html += `<div class="live-option" style="background:${colors[i]}">
+        <div class="live-option-label">${labels[i]}</div>${opt}
+      </div>`;
+    });
+    html += `</div>`;
+  }
+  if (slide.type === 'matching') {
+    html += `<div style="display:flex;flex-direction:column;gap:8px;">`;
+    (slide.pairs||[]).forEach(p => {
+      html += `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div style="background:#334155;border-radius:8px;padding:10px;font-weight:600;">${p[0]}</div>
+        <div style="background:#1e3a5f;border-radius:8px;padding:10px;">???</div>
+      </div>`;
+    });
+    html += `</div>`;
+  }
+  container.innerHTML = html;
+}
+
+function listenLiveAnswers() {
+  if (answersUnsubscribe) answersUnsubscribe();
+  answersUnsubscribe = onSnapshot(collection(db, 'sessions', sessionId, 'answers'), (snap) => {
+    const studentsList = document.getElementById('live-students-list');
+    const answered = new Set();
+    snap.forEach(d => {
+      if (d.data().slideIndex === currentSlideIndex) answered.add(d.data().studentName);
+    });
+    // Update students panel
+    if (studentsUnsubscribe) {
+      onSnapshot(collection(db, 'sessions', sessionId, 'students'), (studSnap) => {
+        const total = studSnap.size;
+        document.getElementById('live-answered-count').textContent = `${answered.size}/${total} жауап берді`;
+        let html = '';
+        studSnap.forEach(d => {
+          const name = d.data().name;
+          const hasAnswered = answered.has(name);
+          html += `<div class="student-row">
+            <span class="student-name">${name}</span>
+            <span class="student-status ${hasAnswered?'status-answered':'status-waiting'}">${hasAnswered?'✓ Жауап берді':'⏳ Күтуде'}</span>
+          </div>`;
+        });
+        studentsList.innerHTML = html;
+      });
+    }
+  });
+}
+
+window.nextSlide = async function() {
+  if (currentSlideIndex < currentLesson.slides.length - 1) {
+    currentSlideIndex++;
+    await updateDoc(doc(db, 'sessions', sessionId), { currentSlide: currentSlideIndex });
+    renderLiveSlide();
+  } else {
+    if (confirm('Бұл соңғы слайд. Сабақты аяқтайсыз ба?')) endSession();
+  }
+};
+
+window.endSession = async function() {
+  if (!confirm('Сабақты аяқтайсыз ба?')) return;
+  if (sessionId) {
+    await updateDoc(doc(db, 'sessions', sessionId), { status: 'ended' });
+    if (studentsUnsubscribe) studentsUnsubscribe();
+    if (answersUnsubscribe) answersUnsubscribe();
+    showResults();
+  } else { showScreen('screen-teacher'); }
+};
+
+async function showResults() {
+  showScreen('screen-results');
+  const answersSnap = await getDocs(collection(db, 'sessions', sessionId, 'answers'));
+  const studentsSnap = await getDocs(collection(db, 'sessions', sessionId, 'students'));
+  const byStudent = {};
+  studentsSnap.forEach(d => { byStudent[d.data().name] = []; });
+  answersSnap.forEach(d => {
+    const data = d.data();
+    if (!byStudent[data.studentName]) byStudent[data.studentName] = [];
+    byStudent[data.studentName].push(data);
+  });
+  let rows = '';
+  let i = 1;
+  for (const [name, answers] of Object.entries(byStudent)) {
+    rows += `<tr>
+      <td>${i++}</td><td>${name}</td>
+      <td>${answers.length} жауап</td>
+      <td class="results-answer">${answers.map(a=>a.answer||'—').join(', ')}</td>
+    </tr>`;
+  }
+  document.getElementById('results-tbody').innerHTML = rows;
+}
+
+// ===== STUDENT =====
+window.joinSession = async function() {
+  const code = document.getElementById('join-code-input').value.trim();
+  const name = document.getElementById('join-name-input').value.trim();
+  hideError('join-error');
+  if (!code || code.length < 4) { showError('join-error','Кодты толық енгізіңіз'); return; }
+  if (!name) { showError('join-error','Атыңызды енгізіңіз'); return; }
+
+  // Find session by code
+  const q = query(collection(db, 'sessions'), where('code','==',code), where('status','in',['waiting','active']));
+  const snap = await getDocs(q);
+  if (snap.empty) { showError('join-error','Сессия табылмады немесе аяқталған'); return; }
+
+  const sessionDoc = snap.docs[0];
+  studentSessionId = sessionDoc.id;
+  studentName = name;
+  studentCode = code;
+
+  // Add student to session
+  await setDoc(doc(db, 'sessions', studentSessionId, 'students', name), {
+    name, joinedAt: serverTimestamp()
+  });
+
+  document.getElementById('student-wait-name').textContent = name;
+  document.getElementById('student-answer-name').textContent = name;
+  showScreen('screen-student-wait');
+
+  // Listen for session status
+  onSnapshot(doc(db, 'sessions', studentSessionId), (snap) => {
+    const data = snap.data();
+    if (!data) return;
+    if (data.status === 'active') {
+      showScreen('screen-student-answer');
+      renderStudentQuestion(data.slides, data.currentSlide);
+    }
+    if (data.status === 'ended') {
+      showStudentEnd();
+    }
+  });
+
+  // Listen for slide changes
+  onSnapshot(doc(db, 'sessions', studentSessionId), (snap) => {
+    const data = snap.data();
+    if (!data || data.status !== 'active') return;
+    renderStudentQuestion(data.slides, data.currentSlide);
+  });
+};
+
+function renderStudentQuestion(slides, slideIndex) {
+  const slide = slides[slideIndex];
+  if (!slide) return;
+  const body = document.getElementById('answer-body');
+  const labels = ['A','B','C','D'];
+  const colors = ['ans-A','ans-B','ans-C','ans-D'];
+
+  let html = `
+    <div class="question-card">
+      <div class="q-num">Сұрақ ${slideIndex+1} / ${slides.length} — ${slideTypeLabel(slide.type)}</div>
+      <div class="q-title">${slide.title||''}</div>
+      ${slide.body ? `<div class="q-body">${slide.body}</div>` : ''}
+    </div>
+  `;
+
+  if (slide.type === 'test' || slide.type === 'kahoot') {
+    if (slide.type === 'kahoot') {
+      html += `<div class="kahoot-timer" id="student-timer">${slide.timer||20}</div>`;
+    }
+    html += `<div class="answer-options">`;
+    (slide.options||[]).forEach((opt,i) => {
+      html += `<button class="answer-btn ${colors[i]}" onclick="submitAnswer('${opt}', ${slideIndex})" data-idx="${i}">
+        <span style="width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-weight:900;">${labels[i]}</span>
+        ${opt}
+      </button>`;
+    });
+    html += `</div>`;
+  }
+
+  if (slide.type === 'open') {
+    html += `<div class="open-answer-area">
+      <textarea id="open-answer-text" placeholder="Жауабыңызды жазыңыз..."></textarea>
+      <button class="submit-btn" onclick="submitOpenAnswer(${slideIndex})">Жіберу ✓</button>
+    </div>`;
+  }
+
+  if (slide.type === 'matching') {
+    const pairs = slide.pairs || [];
+    const rights = [...pairs.map(p=>p[1])].sort(()=>Math.random()-0.5);
+    html += `<div class="matching-student">`;
+    pairs.forEach((p,i) => {
+      html += `<div class="matching-student-row">
+        <div class="matching-left">${p[0]}</div>
+        <select class="matching-select" id="match-${i}">
+          <option value="">— таңдаңыз —</option>
+          ${rights.map(r=>`<option value="${r}">${r}</option>`).join('')}
+        </select>
+      </div>`;
+    });
+    html += `<button class="submit-btn" style="margin-top:12px;" onclick="submitMatching(${slideIndex}, ${JSON.stringify(pairs).replace(/"/g,'&quot;')})">Жіберу ✓</button></div>`;
+  }
+
+  if (slide.type === 'exit') {
+    html += `<div style="text-align:center;width:100%;max-width:400px;">
+      <div style="font-size:1rem;font-weight:700;margin-bottom:8px;">Сабақты бағалаңыз:</div>
+      <div class="exit-stars" id="exit-stars">
+        ${[1,2,3,4,5].map(n=>`<span class="star" data-val="${n}" onclick="selectStar(${n})">⭐</span>`).join('')}
+      </div>
+      <div class="form-group" style="margin-top:12px;">
+        <textarea class="field-textarea" id="exit-comment" rows="3" placeholder="Пікіріңіз..."></textarea>
+      </div>
+      <button class="submit-btn" onclick="submitExit(${slideIndex})">Жіберу ✓</button>
+    </div>`;
+  }
+
+  body.innerHTML = html;
+
+  if (slide.type === 'kahoot') {
+    startTimer(slide.timer || 20, slideIndex);
+  }
+}
+
+let timerInterval = null;
+let selectedStar = 0;
+
+function startTimer(seconds, slideIndex) {
+  if (timerInterval) clearInterval(timerInterval);
+  let t = seconds;
+  timerInterval = setInterval(() => {
+    t--;
+    const el = document.getElementById('student-timer');
+    if (el) el.textContent = t;
+    if (t <= 0) {
+      clearInterval(timerInterval);
+      // Auto-submit empty if not answered
+      const btns = document.querySelectorAll('.answer-btn');
+      btns.forEach(b => b.disabled = true);
+    }
+  }, 1000);
+}
+
+window.selectStar = function(n) {
+  selectedStar = n;
+  document.querySelectorAll('.star').forEach((s,i) => {
+    s.classList.toggle('active', i < n);
+  });
+};
+
+window.submitAnswer = async function(answer, slideIndex) {
+  document.querySelectorAll('.answer-btn').forEach(b => b.disabled = true);
+  if (timerInterval) clearInterval(timerInterval);
+  await setDoc(doc(db, 'sessions', studentSessionId, 'answers', `${studentName}_${slideIndex}`), {
+    studentName, answer, slideIndex, answeredAt: serverTimestamp()
+  });
+  showAnswered();
+};
+
+window.submitOpenAnswer = async function(slideIndex) {
+  const answer = document.getElementById('open-answer-text').value.trim();
+  if (!answer) return;
+  await setDoc(doc(db, 'sessions', studentSessionId, 'answers', `${studentName}_${slideIndex}`), {
+    studentName, answer, slideIndex, answeredAt: serverTimestamp()
+  });
+  showAnswered();
+};
+
+window.submitMatching = async function(slideIndex, pairs) {
+  const answer = pairs.map((p,i) => `${p[0]} → ${document.getElementById('match-'+i)?.value||'?'}`).join('; ');
+  await setDoc(doc(db, 'sessions', studentSessionId, 'answers', `${studentName}_${slideIndex}`), {
+    studentName, answer, slideIndex, answeredAt: serverTimestamp()
+  });
+  showAnswered();
+};
+
+window.submitExit = async function(slideIndex) {
+  const comment = document.getElementById('exit-comment').value.trim();
+  const answer = `${selectedStar}⭐${comment ? ' — ' + comment : ''}`;
+  await setDoc(doc(db, 'sessions', studentSessionId, 'answers', `${studentName}_${slideIndex}`), {
+    studentName, answer, slideIndex, answeredAt: serverTimestamp()
+  });
+  showAnswered();
+};
+
+function showAnswered() {
+  document.getElementById('answer-body').innerHTML = `
+    <div class="answered-box">
+      <div class="answered-icon">✅</div>
+      <div class="answered-text">Жауабыңыз жіберілді!</div>
+      <div style="color:var(--muted);margin-top:8px;font-size:0.9rem;">Мұғалімді күтіңіз...</div>
+    </div>`;
+}
+
+function showStudentEnd() {
+  document.getElementById('answer-body').innerHTML = `
+    <div class="answered-box">
+      <div class="answered-icon">🏁</div>
+      <div class="answered-text">Сабақ аяқталды!</div>
+      <div style="color:var(--muted);margin-top:8px;font-size:0.9rem;">Рахмет!</div>
+      <button class="btn-primary" style="margin-top:20px;max-width:200px;" onclick="showScreen('screen-landing')">Басты бетке</button>
+    </div>`;
+}
+</script>
+</body>
+</html>
