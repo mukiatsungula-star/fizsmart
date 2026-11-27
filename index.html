@@ -792,7 +792,7 @@ window.addSlide = function() { openModal('modal-slide-type'); };
 window.selectSlideType = function(type) {
   closeModal('modal-slide-type');
   saveCurrentSlide();
-  const newSlide = { type, title: '', body: '', options: ['','','',''], correct: 0, pairs: [['','']], timer: 20, stars: 0 };
+  const newSlide = { type, title: '', body: '', options: ['','','',''], correct: 0, pairs: [{left:'',right:''}], timer: 20, stars: 0 };
   currentLesson.slides = currentLesson.slides || [];
   currentLesson.slides.push(newSlide);
   currentSlideIndex = currentLesson.slides.length - 1;
@@ -822,7 +822,7 @@ function saveCurrentSlide() {
     slide.pairs = [];
     document.querySelectorAll('.pair-left').forEach((el, i) => {
       const right = document.querySelector(`.pair-right[data-idx="${i}"]`);
-      slide.pairs.push([el.value, right ? right.value : '']);
+      slide.pairs.push({left: el.value, right: right ? right.value : ''});
     });
   }
 }
@@ -881,8 +881,8 @@ function renderSlideEditor() {
       <div class="matching-pairs" id="matching-pairs">`;
     pairs.forEach((p,i) => {
       html += `<div class="matching-pair">
-        <input class="field-input pair-left" value="${p[0]||''}" placeholder="Сол жақ...">
-        <input class="field-input pair-right" data-idx="${i}" value="${p[1]||''}" placeholder="Оң жақ...">
+        <input class="field-input pair-left" value="${p.left||''}" placeholder="Сол жақ...">
+        <input class="field-input pair-right" data-idx="${i}" value="${p.right||''}" placeholder="Оң жақ...">
       </div>`;
     });
     html += `</div>
@@ -913,7 +913,7 @@ window.deleteSlide = function(i) {
 
 window.addPair = function() {
   saveCurrentSlide();
-  currentLesson.slides[currentSlideIndex].pairs.push(['','']);
+  currentLesson.slides[currentSlideIndex].pairs.push({left:'',right:''});
   renderSlideEditor();
 };
 
@@ -1006,7 +1006,7 @@ function renderLiveSlide() {
     html += `<div style="display:flex;flex-direction:column;gap:8px;">`;
     (slide.pairs||[]).forEach(p => {
       html += `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-        <div style="background:#334155;border-radius:8px;padding:10px;font-weight:600;">${p[0]}</div>
+        <div style="background:#334155;border-radius:8px;padding:10px;font-weight:600;">${p.left||''}</div>
         <div style="background:#1e3a5f;border-radius:8px;padding:10px;">???</div>
       </div>`;
     });
@@ -1172,11 +1172,11 @@ function renderStudentQuestion(slides, slideIndex) {
 
   if (slide.type === 'matching') {
     const pairs = slide.pairs || [];
-    const rights = [...pairs.map(p=>p[1])].sort(()=>Math.random()-0.5);
+    const rights = [...pairs.map(p=>p.right||'')].sort(()=>Math.random()-0.5);
     html += `<div class="matching-student">`;
     pairs.forEach((p,i) => {
       html += `<div class="matching-student-row">
-        <div class="matching-left">${p[0]}</div>
+        <div class="matching-left">${p.left||''}</div>
         <select class="matching-select" id="match-${i}">
           <option value="">— таңдаңыз —</option>
           ${rights.map(r=>`<option value="${r}">${r}</option>`).join('')}
@@ -1251,7 +1251,7 @@ window.submitOpenAnswer = async function(slideIndex) {
 };
 
 window.submitMatching = async function(slideIndex, pairs) {
-  const answer = pairs.map((p,i) => `${p[0]} → ${document.getElementById('match-'+i)?.value||'?'}`).join('; ');
+  const answer = pairs.map((p,i) => `${p.left||''} → ${document.getElementById('match-'+i)?.value||'?'}`).join('; ');
   await setDoc(doc(db, 'sessions', studentSessionId, 'answers', `${studentName}_${slideIndex}`), {
     studentName, answer, slideIndex, answeredAt: serverTimestamp()
   });
