@@ -395,13 +395,63 @@
 
   /* Results screen */
   #screen-results { background: var(--bg); }
-  .results-body { flex: 1; padding: 32px; max-width: 800px; margin: 0 auto; width: 100%; }
+  .results-body { flex: 1; padding: 32px; max-width: 960px; margin: 0 auto; width: 100%; }
   .results-title { font-family: var(--font-head); color: var(--text); font-size: 1.7rem; font-weight: 800; margin-bottom: 24px; text-align: center; }
   .results-table { width: 100%; border-collapse: collapse; }
   .results-table th { background: var(--card2); color: var(--muted); padding: 12px 16px; text-align: left; font-size: 0.8rem; border-bottom: 1px solid var(--border); }
   .results-table td { background: var(--card); color: var(--text); padding: 12px 16px; border-bottom: 1px solid var(--border); }
   .results-table tr:hover td { background: var(--card2); }
   .results-answer { font-size: 0.82rem; color: var(--muted); }
+
+  /* Leaderboard */
+  .leaderboard { display: flex; flex-direction: column; gap: 8px; margin-bottom: 24px; }
+  .lb-row { display: flex; align-items: center; gap: 12px; background: var(--card); border-radius: 12px; padding: 12px 16px; border: 1px solid var(--border); transition: all .2s; }
+  .lb-row:nth-child(1) { border-color: gold; background: rgba(255,215,0,0.08); }
+  .lb-row:nth-child(2) { border-color: silver; background: rgba(192,192,192,0.08); }
+  .lb-row:nth-child(3) { border-color: #cd7f32; background: rgba(205,127,50,0.08); }
+  .lb-rank { font-family: var(--font-head); font-size: 1.3rem; font-weight: 800; min-width: 32px; text-align: center; }
+  .lb-name { flex: 1; font-weight: 600; font-size: 1rem; }
+  .lb-score { font-family: var(--font-head); font-size: 1.2rem; font-weight: 800; color: var(--cyan); }
+  .lb-stars { color: gold; font-size: 0.85rem; }
+  .results-tabs { display: flex; gap: 8px; margin-bottom: 20px; }
+  .results-tab { padding: 8px 20px; border-radius: 50px; border: 1.5px solid var(--border); background: transparent; color: var(--muted); cursor: pointer; font-size: 0.88rem; font-weight: 600; transition: all .2s; }
+  .results-tab.active { background: var(--cyan-dim); border-color: var(--border-cyan); color: var(--cyan); }
+
+  /* Live stats bar */
+  .live-stats { display: flex; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+  .stat-chip { background: var(--card2); border: 1px solid var(--border); border-radius: 50px; padding: 4px 14px; font-size: 0.8rem; color: var(--muted); display: flex; align-items: center; gap: 5px; }
+  .stat-chip strong { color: var(--text); }
+  .answer-bar { height: 8px; border-radius: 4px; background: var(--border); overflow: hidden; margin-bottom: 12px; }
+  .answer-bar-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--cyan), var(--violet)); transition: width .5s; }
+
+  /* Word cloud */
+  .word-cloud { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; padding: 20px; }
+  .word-chip { border-radius: 20px; padding: 6px 16px; font-weight: 700; color: white; cursor: default; transition: transform .2s; }
+  .word-chip:hover { transform: scale(1.1); }
+
+  /* Photo slide */
+  .photo-preview { display: flex; flex-wrap: wrap; gap: 10px; padding: 12px; }
+  .photo-thumb { width: 120px; height: 90px; object-fit: cover; border-radius: 8px; border: 2px solid var(--border-cyan); cursor: pointer; transition: transform .2s; }
+  .photo-thumb:hover { transform: scale(1.05); }
+  .photo-lightbox { position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 2000; display: flex; align-items: center; justify-content: center; }
+  .photo-lightbox img { max-width: 90vw; max-height: 90vh; border-radius: 12px; }
+
+  /* Drag drop sort */
+  .sort-items { display: flex; flex-direction: column; gap: 8px; }
+  .sort-item { background: var(--card2); border: 1.5px solid var(--border); border-radius: 10px; padding: 12px 16px; cursor: grab; display: flex; align-items: center; gap: 10px; font-weight: 500; transition: all .2s; user-select: none; }
+  .sort-item:active { cursor: grabbing; opacity: 0.7; transform: scale(0.98); }
+  .sort-item.drag-over { border-color: var(--cyan); background: var(--cyan-dim); }
+  .sort-handle { color: var(--muted); font-size: 1.1rem; }
+
+  /* Confetti */
+  #confetti-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 9999; }
+
+  /* Group selector */
+  .group-grid { display: flex; flex-direction: column; gap: 12px; }
+  .group-card { background: var(--card2); border: 1.5px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+  .group-title { font-weight: 700; color: var(--cyan); margin-bottom: 8px; font-size: 0.95rem; }
+  .group-members { display: flex; flex-wrap: wrap; gap: 6px; }
+  .group-badge { background: var(--card); border: 1px solid var(--border); border-radius: 50px; padding: 4px 12px; font-size: 0.82rem; color: var(--text); }
 
   /* Modal */
   .modal-overlay {
@@ -548,7 +598,11 @@
       </div>
       <div class="students-joined">Қосылды: <span id="joined-count">0</span> оқушы</div>
       <div class="students-list-preview" id="students-list-preview"></div>
-      <button class="btn-start-session" onclick="startPresenting()">▶ Сабақты бастау</button>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <button class="btn-start-session" onclick="startPresenting()">▶ Сабақты бастау</button>
+        <button class="btn-start-session" style="background:var(--violet);box-shadow:0 0 24px rgba(124,58,237,0.4);" onclick="showGroupSplit()">👥 Топқа бөлу</button>
+      </div>
+      <div id="group-split-result" style="margin-top:16px;"></div>
     </div>
   </div>
 
@@ -572,7 +626,13 @@
       </div>
       <div class="students-panel">
         <div class="students-title">ОҚУШЫЛАР</div>
+        <div class="live-stats">
+          <div class="stat-chip">👥 <strong id="live-total-count">0</strong></div>
+          <div class="stat-chip">✅ <strong id="live-answered-num">0</strong></div>
+        </div>
+        <div class="answer-bar"><div class="answer-bar-fill" id="answer-bar-fill" style="width:0%"></div></div>
         <div id="live-students-list"></div>
+        <div style="margin-top:12px;border-top:1px solid var(--border);padding-top:12px;" id="live-answer-breakdown"></div>
       </div>
     </div>
   </div>
@@ -582,14 +642,30 @@
 <div id="screen-results" class="screen">
   <div class="topbar" style="background:#1e293b">
     <div class="topbar-logo" style="color:white">Fiz<span style="color:var(--secondary)">Smart</span> — Нәтижелер</div>
-    <button class="btn-sm btn-blue" onclick="showScreen('screen-teacher')">Басты бетке</button>
+    <div style="display:flex;gap:8px;">
+      <button class="btn-sm" style="background:var(--cyan);color:#0a0e1a;" onclick="exportResults()">⬇ Экспорт</button>
+      <button class="btn-sm btn-blue" onclick="showScreen('screen-teacher')">Басты бетке</button>
+    </div>
   </div>
   <div class="results-body">
-    <div class="results-title">📊 Сабақ нәтижелері</div>
-    <table class="results-table" id="results-table">
-      <thead><tr><th>#</th><th>Оқушы</th><th>Сұрақтар</th><th>Жауаптар</th></tr></thead>
-      <tbody id="results-tbody"></tbody>
-    </table>
+    <div class="results-title">🏆 Сабақ нәтижелері</div>
+    <div class="results-tabs">
+      <button class="results-tab active" onclick="showResultsTab('leaderboard',this)">🏆 Лидерборд</button>
+      <button class="results-tab" onclick="showResultsTab('table',this)">📊 Кесте</button>
+      <button class="results-tab" onclick="showResultsTab('stats',this)">📈 Статистика</button>
+    </div>
+    <div id="results-leaderboard">
+      <div class="leaderboard" id="leaderboard-list"></div>
+    </div>
+    <div id="results-table-view" style="display:none;">
+      <table class="results-table" id="results-table">
+        <thead><tr><th>#</th><th>Оқушы</th><th>Ұпай</th><th>Жауаптар</th></tr></thead>
+        <tbody id="results-tbody"></tbody>
+      </table>
+    </div>
+    <div id="results-stats-view" style="display:none;">
+      <div id="results-stats-content"></div>
+    </div>
   </div>
 </div>
 
@@ -647,7 +723,10 @@
       <button class="btn-primary" onclick="selectSlideType('graph')" style="background:rgba(239,68,68,0.2);color:#fca5a5;border:1px solid rgba(239,68,68,0.4);">📈 График</button>
       <button class="btn-primary" onclick="selectSlideType('simulation')" style="background:rgba(0,212,255,0.2);color:var(--cyan);border:1px solid rgba(0,212,255,0.4);">⚡ Симуляция</button>
       <button class="btn-primary" onclick="selectSlideType('experiment')" style="background:rgba(251,146,60,0.2);color:#fdba74;border:1px solid rgba(251,146,60,0.4);">🔬 Тәжірибе</button>
-      <button class="btn-primary" onclick="selectSlideType('whiteboard')" style="background:rgba(255,255,255,0.08);color:#e2e8f0;border:1px solid rgba(255,255,255,0.2);grid-column:1/-1;">🖊️ Ақ тақта (сурет + калькулятор)</button>
+      <button class="btn-primary" onclick="selectSlideType('whiteboard')" style="background:rgba(255,255,255,0.08);color:#e2e8f0;border:1px solid rgba(255,255,255,0.2);">🖊️ Ақ тақта</button>
+      <button class="btn-primary" onclick="selectSlideType('photo')" style="background:rgba(236,72,153,0.2);color:#f9a8d4;border:1px solid rgba(236,72,153,0.4);">📸 Фото жүктеу</button>
+      <button class="btn-primary" onclick="selectSlideType('wordcloud')" style="background:rgba(99,102,241,0.2);color:#a5b4fc;border:1px solid rgba(99,102,241,0.4);">☁️ Сөз бұлты</button>
+      <button class="btn-primary" onclick="selectSlideType('sort')" style="background:rgba(16,185,129,0.2);color:#6ee7b7;border:1px solid rgba(16,185,129,0.4);">↕️ Сұрыптау</button>
       <button class="btn-primary" onclick="selectSlideType('exit')" style="background:rgba(244,63,94,0.15);color:#fb7185;border:1px solid rgba(244,63,94,0.3);grid-column:1/-1;">🚪 Шығу билеті</button>
     </div>
     <div class="modal-buttons">
@@ -655,6 +734,9 @@
     </div>
   </div>
 </div>
+
+<!-- Confetti canvas -->
+<canvas id="confetti-canvas"></canvas>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
@@ -713,7 +795,8 @@ function slideTypeLabel(type) {
   const map = {
     info:'Ақпарат', test:'Тест', kahoot:'Kahoot', open:'Ашық', whiteboard:'Ақ тақта',
     matching:'Сәйкес', exit:'Шығу',
-    problem:'Есеп', graph:'График', simulation:'Симуляция', experiment:'Тәжірибе'
+    problem:'Есеп', graph:'График', simulation:'Симуляция', experiment:'Тәжірибе',
+    photo:'Фото жүктеу', wordcloud:'Сөз бұлты', sort:'Сұрыптау'
   };
   return map[type] || type;
 }
@@ -1071,6 +1154,20 @@ function saveCurrentSlide() {
     const wi = document.getElementById('wb-instruction');
     if (wi) slide.instruction = wi.value;
   }
+  if (slide.type === 'photo') {
+    const pi = document.getElementById('photo-instruction');
+    if (pi) slide.instruction = pi.value;
+  }
+  if (slide.type === 'wordcloud') {
+    const wci = document.getElementById('wc-instruction');
+    if (wci) slide.instruction = wci.value;
+  }
+  if (slide.type === 'sort') {
+    const si = document.getElementById('sort-instruction');
+    if (si) slide.instruction = si.value;
+    const sit = document.getElementById('sort-items-input');
+    if (sit) slide.sortItems = sit.value.split('\n').map(s=>s.trim()).filter(Boolean);
+  }
 }
 
 function renderSlideEditor() {
@@ -1224,6 +1321,31 @@ function renderSlideEditor() {
   if (type === 'exit') {
     html += `<div style="color:var(--muted);font-size:0.85rem;padding:10px;background:var(--card2);border-radius:8px;border:1px solid var(--border);">
       ℹ️ Оқушылар сабақты 1-5 жұлдызбен бағалайды және пікір жазады.</div>`;
+  }
+
+  if (type === 'photo') {
+    html += `<div class="form-group">
+      <label class="form-label">Нұсқаулық (міндетті емес)</label>
+      <input class="field-input" id="photo-instruction" value="${slide.instruction||''}" placeholder="Мысалы: Формулані дәптерге жазып, фото жіберіңіз">
+    </div>`;
+  }
+
+  if (type === 'wordcloud') {
+    html += `<div class="form-group">
+      <label class="form-label">Сұрақ / нұсқаулық</label>
+      <input class="field-input" id="wc-instruction" value="${slide.instruction||''}" placeholder="Мысалы: Электр тізбегімен байланысты 1 сөз жазыңыз">
+    </div>`;
+  }
+
+  if (type === 'sort') {
+    html += `<div class="form-group">
+      <label class="form-label">Нұсқаулық</label>
+      <input class="field-input" id="sort-instruction" value="${slide.instruction||''}" placeholder="Элементтерді дұрыс ретпен орналастырыңыз">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Элементтер (жол сайын бір элемент)</label>
+      <textarea class="field-textarea" id="sort-items-input" rows="6" placeholder="1-қадам\n2-қадам\n3-қадам">${(slide.sortItems||[]).join('\n')}</textarea>
+    </div>`;
   }
 
   html += `</div>`;
@@ -1401,33 +1523,153 @@ function renderLiveSlide() {
       <div style="font-size:0.8rem;color:var(--muted);margin-top:8px;">Оқушылар сурет салуда...</div>
     </div>`;
   }
+  if (slide.type === 'photo') {
+    html += `<div style="margin-top:12px;background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:16px;text-align:center;">
+      <div style="font-size:1rem;font-weight:700;color:#f9a8d4;">📸 Фото жүктеу белсенді</div>
+      ${slide.instruction?`<div style="font-size:0.85rem;color:var(--muted);margin-top:6px;">${slide.instruction}</div>`:''}
+      <div id="live-photos-${currentSlideIndex}" class="photo-preview" style="margin-top:12px;min-height:60px;"></div>
+    </div>`;
+    // Listen for photo answers
+    setTimeout(() => listenLivePhotos(currentSlideIndex), 100);
+  }
+  if (slide.type === 'wordcloud') {
+    html += `<div style="margin-top:12px;background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:16px;">
+      <div style="font-size:1rem;font-weight:700;color:#a5b4fc;margin-bottom:12px;">☁️ Сөз бұлты</div>
+      <div id="live-wordcloud-${currentSlideIndex}" class="word-cloud" style="min-height:80px;"></div>
+    </div>`;
+    setTimeout(() => listenLiveWordCloud(currentSlideIndex), 100);
+  }
+  if (slide.type === 'sort') {
+    html += `<div style="margin-top:12px;background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:16px;">
+      <div style="font-size:1rem;font-weight:700;color:#6ee7b7;margin-bottom:8px;">↕️ Сұрыптау тапсырмасы</div>
+      ${(slide.sortItems||[]).map((s,i)=>`<div style="background:var(--card);border-radius:8px;padding:8px 12px;margin-bottom:6px;font-size:0.88rem;"><span style="color:var(--cyan);font-weight:700;">${i+1}.</span> ${s}</div>`).join('')}
+    </div>`;
+  }
   container.innerHTML = html;
 }
 
+function listenLivePhotos(slideIdx) {
+  if (!sessionId) return;
+  onSnapshot(collection(db, 'sessions', sessionId, 'answers'), snap => {
+    const container = document.getElementById(`live-photos-${slideIdx}`);
+    if (!container) return;
+    let html = '';
+    snap.forEach(d => {
+      const data = d.data();
+      if (data.slideIndex === slideIdx && data.photoUrl) {
+        html += `<img src="${data.photoUrl}" class="photo-thumb" onclick="openLightbox('${data.photoUrl}')" title="${data.studentName}">`;
+      }
+    });
+    container.innerHTML = html || '<div style="color:var(--muted);font-size:0.85rem;">Оқушылар фото жіберуде...</div>';
+  });
+}
+
+function listenLiveWordCloud(slideIdx) {
+  if (!sessionId) return;
+  const colors = ['#00d4ff','#7c3aed','#f59e0b','#10b981','#f43f5e','#3b82f6','#ec4899'];
+  const wordCount = {};
+  onSnapshot(collection(db, 'sessions', sessionId, 'answers'), snap => {
+    const container = document.getElementById(`live-wordcloud-${slideIdx}`);
+    if (!container) return;
+    Object.keys(wordCount).forEach(k => delete wordCount[k]);
+    snap.forEach(d => {
+      const data = d.data();
+      if (data.slideIndex !== slideIdx) return;
+      const words = (data.answer||'').split(/[\s,،]+/).filter(w=>w.length>1);
+      words.forEach(w => { const lw=w.toLowerCase(); wordCount[lw]=(wordCount[lw]||0)+1; });
+    });
+    const sorted = Object.entries(wordCount).sort((a,b)=>b[1]-a[1]).slice(0,30);
+    if (!sorted.length) { container.innerHTML='<div style="color:var(--muted);font-size:0.85rem;">Оқушылар жазуда...</div>'; return; }
+    const max = sorted[0][1];
+    container.innerHTML = sorted.map(([w,c],i)=>{
+      const size = 0.8 + (c/max)*1.4;
+      return `<div class="word-chip" style="background:${colors[i%colors.length]};font-size:${size}rem;">${w} ${c>1?`(${c})`:''}</div>`;
+    }).join('');
+  });
+}
+
+window.openLightbox = function(url) {
+  const lb = document.createElement('div');
+  lb.className = 'photo-lightbox';
+  lb.innerHTML = `<img src="${url}"><div style="position:absolute;top:20px;right:20px;cursor:pointer;font-size:2rem;color:white;" onclick="this.parentElement.remove()">✕</div>`;
+  lb.onclick = e => { if(e.target===lb) lb.remove(); };
+  document.body.appendChild(lb);
+};
+
 function listenLiveAnswers() {
   if (answersUnsubscribe) answersUnsubscribe();
+  // Keep latest answers in memory
+  let allAnswers = [];
   answersUnsubscribe = onSnapshot(collection(db, 'sessions', sessionId, 'answers'), (snap) => {
-    const studentsList = document.getElementById('live-students-list');
-    const answered = new Set();
-    snap.forEach(d => {
-      if (d.data().slideIndex === currentSlideIndex) answered.add(d.data().studentName);
+    allAnswers = [];
+    snap.forEach(d => allAnswers.push(d.data()));
+    updateLivePanel(allAnswers);
+  });
+}
+
+function updateLivePanel(allAnswers) {
+  const answered = new Set();
+  const answerMap = {};
+  allAnswers.forEach(d => {
+    if (d.slideIndex === currentSlideIndex) {
+      answered.add(d.studentName);
+      answerMap[d.studentName] = d.answer;
+    }
+  });
+
+  onSnapshot(collection(db, 'sessions', sessionId, 'students'), (studSnap) => {
+    const total = studSnap.size;
+    const count = answered.size;
+    document.getElementById('live-answered-count').textContent = `${count}/${total} жауап берді`;
+    document.getElementById('live-answered-num').textContent = count;
+    document.getElementById('live-total-count').textContent = total;
+    const fill = document.getElementById('answer-bar-fill');
+    if (fill) fill.style.width = total ? `${(count/total)*100}%` : '0%';
+
+    let html = '';
+    studSnap.forEach(d => {
+      const name = d.data().name;
+      const hasAnswered = answered.has(name);
+      const ans = answerMap[name];
+      html += `<div class="student-row">
+        <span class="student-name">${name}</span>
+        <span class="student-status ${hasAnswered?'status-answered':'status-waiting'}">${hasAnswered?'✓':'⏳'}</span>
+      </div>`;
+      if (hasAnswered && ans) {
+        html += `<div style="font-size:0.75rem;color:var(--muted);padding:0 8px 6px 8px;margin-top:-4px;">${ans.length>50?ans.slice(0,50)+'…':ans}</div>`;
+      }
     });
-    // Update students panel
-    if (studentsUnsubscribe) {
-      onSnapshot(collection(db, 'sessions', sessionId, 'students'), (studSnap) => {
-        const total = studSnap.size;
-        document.getElementById('live-answered-count').textContent = `${answered.size}/${total} жауап берді`;
-        let html = '';
-        studSnap.forEach(d => {
-          const name = d.data().name;
-          const hasAnswered = answered.has(name);
-          html += `<div class="student-row">
-            <span class="student-name">${name}</span>
-            <span class="student-status ${hasAnswered?'status-answered':'status-waiting'}">${hasAnswered?'✓ Жауап берді':'⏳ Күтуде'}</span>
-          </div>`;
-        });
-        studentsList.innerHTML = html;
+    document.getElementById('live-students-list').innerHTML = html;
+
+    // Answer breakdown for test slides
+    const slide = currentLesson.slides[currentSlideIndex];
+    const breakdown = document.getElementById('live-answer-breakdown');
+    if (breakdown && (slide.type==='test'||slide.type==='kahoot') && slide.options) {
+      const counts = {};
+      allAnswers.filter(a=>a.slideIndex===currentSlideIndex).forEach(a=>{counts[a.answer]=(counts[a.answer]||0)+1;});
+      const labels=['A','B','C','D'];
+      const colors=['#ef4444','#3b82f6','#f59e0b','#22c55e'];
+      let bhtml='<div style="font-size:0.75rem;color:var(--muted);font-weight:700;margin-bottom:6px;">ЖАУАП ТАРАЛУЫ</div>';
+      slide.options.forEach((opt,i)=>{
+        const c=counts[String(i)]||0;
+        const pct=count?Math.round(c/count*100):0;
+        const isRight=slide.correct===i;
+        bhtml+=`<div style="margin-bottom:6px;">
+          <div style="display:flex;justify-content:space-between;font-size:0.75rem;margin-bottom:2px;">
+            <span style="color:${colors[i]};font-weight:700;">${labels[i]}${isRight?' ✓':''}</span>
+            <span style="color:var(--muted);">${c} (${pct}%)</span>
+          </div>
+          <div style="height:6px;background:var(--border);border-radius:3px;overflow:hidden;">
+            <div style="height:100%;width:${pct}%;background:${isRight?'#10b981':colors[i]};border-radius:3px;transition:width .4s;"></div>
+          </div>
+        </div>`;
       });
+      breakdown.innerHTML = bhtml;
+    } else if (breakdown) { breakdown.innerHTML = ''; }
+
+    // Auto confetti when all answered
+    if (total > 0 && count === total) {
+      setTimeout(() => launchConfetti(), 300);
     }
   });
 }
@@ -1456,24 +1698,126 @@ async function showResults() {
   showScreen('screen-results');
   const answersSnap = await getDocs(collection(db, 'sessions', sessionId, 'answers'));
   const studentsSnap = await getDocs(collection(db, 'sessions', sessionId, 'students'));
+  const slides = currentLesson.slides || [];
+
   const byStudent = {};
-  studentsSnap.forEach(d => { byStudent[d.data().name] = []; });
+  studentsSnap.forEach(d => { byStudent[d.data().name] = { answers: [], score: 0 }; });
   answersSnap.forEach(d => {
     const data = d.data();
-    if (!byStudent[data.studentName]) byStudent[data.studentName] = [];
-    byStudent[data.studentName].push(data);
+    if (!byStudent[data.studentName]) byStudent[data.studentName] = { answers: [], score: 0 };
+    byStudent[data.studentName].answers.push(data);
+    // Score: correct test answers = 100pts, any answer = 50pts
+    const slide = slides[data.slideIndex];
+    if (slide && (slide.type==='test'||slide.type==='kahoot')) {
+      if (data.answer == String(slide.correct)) byStudent[data.studentName].score += 100;
+      else byStudent[data.studentName].score += 10;
+    } else if (data.answer) {
+      byStudent[data.studentName].score += 50;
+    }
   });
+
+  // Sort by score
+  const sorted = Object.entries(byStudent).sort((a,b)=>b[1].score-a[1].score);
+  window._resultsData = sorted;
+
+  // Leaderboard
+  const medals = ['🥇','🥈','🥉'];
+  let lbHtml = '';
+  sorted.forEach(([name,data],i) => {
+    lbHtml += `<div class="lb-row">
+      <div class="lb-rank">${medals[i]||`#${i+1}`}</div>
+      <div class="lb-name">${name}</div>
+      <div class="lb-score">${data.score} ұпай</div>
+      <div class="lb-stars">${'★'.repeat(Math.min(5,Math.floor(data.score/100)))}</div>
+    </div>`;
+  });
+  document.getElementById('leaderboard-list').innerHTML = lbHtml || '<div style="color:var(--muted);text-align:center;padding:20px;">Жауап жоқ</div>';
+
+  // Table
   let rows = '';
-  let i = 1;
-  for (const [name, answers] of Object.entries(byStudent)) {
+  sorted.forEach(([name,data],i) => {
     rows += `<tr>
-      <td>${i++}</td><td>${name}</td>
-      <td>${answers.length} жауап</td>
-      <td class="results-answer">${answers.map(a=>a.answer||'—').join(', ')}</td>
+      <td>${i+1}</td><td>${name}</td>
+      <td style="color:var(--cyan);font-weight:700;">${data.score}</td>
+      <td class="results-answer">${data.answers.map(a=>a.answer||'—').join(' | ')}</td>
     </tr>`;
-  }
+  });
   document.getElementById('results-tbody').innerHTML = rows;
+
+  // Stats per slide
+  let statsHtml = '<div style="display:flex;flex-direction:column;gap:16px;">';
+  slides.forEach((slide,si) => {
+    if (!slide.title && slide.type==='info') return;
+    const slideAnswers = [];
+    answersSnap.forEach(d => { if(d.data().slideIndex===si) slideAnswers.push(d.data()); });
+    if (!slideAnswers.length) return;
+    statsHtml += `<div style="background:var(--card);border-radius:12px;padding:16px;border:1px solid var(--border);">
+      <div style="font-size:0.8rem;color:var(--muted);margin-bottom:4px;">${si+1}. ${slideTypeLabel(slide.type)}</div>
+      <div style="font-weight:700;margin-bottom:10px;">${slide.title||'—'}</div>`;
+    if (slide.type==='test'||slide.type==='kahoot') {
+      const correct = slideAnswers.filter(a=>a.answer==String(slide.correct)).length;
+      const pct = Math.round(correct/slideAnswers.length*100);
+      statsHtml += `<div style="display:flex;align-items:center;gap:12px;">
+        <div style="flex:1;height:10px;background:var(--border);border-radius:5px;overflow:hidden;">
+          <div style="height:100%;width:${pct}%;background:var(--success);border-radius:5px;"></div>
+        </div>
+        <div style="font-weight:700;color:var(--success);">${pct}% дұрыс</div>
+      </div>`;
+    } else {
+      statsHtml += `<div style="font-size:0.85rem;color:var(--muted);">${slideAnswers.length} жауап алынды</div>`;
+    }
+    statsHtml += '</div>';
+  });
+  statsHtml += '</div>';
+  document.getElementById('results-stats-content').innerHTML = statsHtml;
+
+  // Confetti for winner
+  if (sorted.length) launchConfetti();
 }
+
+// ===== GROUP SPLIT =====
+window.showGroupSplit = async function() {
+  const snap = await getDocs(collection(db, 'sessions', sessionId, 'students'));
+  const names = [];
+  snap.forEach(d => names.push(d.data().name));
+  if (names.length < 2) { alert('Топқа бөлу үшін кемінде 2 оқушы керек'); return; }
+  const shuffled = [...names].sort(() => Math.random() - 0.5);
+  const groupSize = names.length <= 6 ? 2 : 3;
+  const groups = [];
+  for (let i = 0; i < shuffled.length; i += groupSize) {
+    groups.push(shuffled.slice(i, i + groupSize));
+  }
+  const colors = ['#00d4ff','#7c3aed','#f59e0b','#10b981','#f43f5e'];
+  const html = `<div class="group-grid">
+    ${groups.map((g,i) => `<div class="group-card" style="border-color:${colors[i%colors.length]}40;">
+      <div class="group-title" style="color:${colors[i%colors.length]};">🏷️ ${i+1}-топ</div>
+      <div class="group-members">${g.map(name=>`<div class="group-badge">${name}</div>`).join('')}</div>
+    </div>`).join('')}
+  </div>
+  <button onclick="document.getElementById('group-split-result').innerHTML=''" style="margin-top:10px;background:transparent;border:none;color:var(--muted);cursor:pointer;font-size:0.85rem;">✕ Жабу</button>`;
+  document.getElementById('group-split-result').innerHTML = html;
+};
+
+window.showResultsTab = function(tab, btn) {
+  document.querySelectorAll('.results-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('results-leaderboard').style.display = tab==='leaderboard'?'':'none';
+  document.getElementById('results-table-view').style.display = tab==='table'?'':'none';
+  document.getElementById('results-stats-view').style.display = tab==='stats'?'':'none';
+};
+
+window.exportResults = function() {
+  if (!window._resultsData) return;
+  let csv = 'Орын,Оқушы,Ұпай\n';
+  window._resultsData.forEach(([name,data],i) => {
+    csv += `${i+1},"${name}",${data.score}\n`;
+  });
+  const blob = new Blob(['﻿'+csv], {type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `${currentLesson?.title||'sabak'}_natijeler.csv`;
+  a.click();
+};
 
 // ===== STUDENT =====
 window.joinSession = async function() {
@@ -1996,6 +2340,43 @@ function renderStudentQuestion(slides, slideIndex) {
     </div>`;
   }
 
+  if (slide.type === 'photo') {
+    html += `<div style="width:100%;max-width:500px;text-align:center;">
+      ${slide.instruction ? `<div style="font-size:0.95rem;color:var(--cyan);font-weight:600;margin-bottom:12px;">📋 ${slide.instruction}</div>` : ''}
+      <label style="display:inline-block;cursor:pointer;background:var(--card2);border:2px dashed var(--border-cyan);border-radius:12px;padding:28px 32px;width:100%;margin-bottom:12px;" id="photo-drop-zone">
+        <div style="font-size:2rem;margin-bottom:8px;">📸</div>
+        <div style="color:var(--cyan);font-weight:600;">Фото таңдаңыз немесе түсіріңіз</div>
+        <input type="file" accept="image/*" capture="environment" style="display:none;" onchange="previewPhoto(this,${slideIndex})">
+      </label>
+      <div id="photo-preview-student" style="margin-bottom:12px;"></div>
+      <button class="submit-btn" id="photo-submit-btn" onclick="submitPhoto(${slideIndex})" style="display:none;">Жіберу ✓</button>
+    </div>`;
+  }
+
+  if (slide.type === 'wordcloud') {
+    html += `<div style="width:100%;max-width:500px;">
+      ${slide.instruction ? `<div style="font-size:0.95rem;color:var(--cyan);font-weight:600;margin-bottom:12px;">☁️ ${slide.instruction}</div>` : ''}
+      <div class="form-group">
+        <input class="field-input" id="word-input" type="text" placeholder="Сөзіңізді жазыңыз..." maxlength="30" style="font-size:1.1rem;text-align:center;">
+      </div>
+      <button class="submit-btn" onclick="submitWordCloud(${slideIndex})">Жіберу ✓</button>
+    </div>`;
+  }
+
+  if (slide.type === 'sort') {
+    const items = [...(slide.sortItems||[])].sort(()=>Math.random()-0.5);
+    html += `<div style="width:100%;max-width:500px;">
+      ${slide.instruction ? `<div style="font-size:0.95rem;color:var(--cyan);font-weight:600;margin-bottom:12px;">↕️ ${slide.instruction}</div>` : ''}
+      <div style="font-size:0.85rem;color:var(--muted);margin-bottom:12px;">Элементтерді дұрыс ретпен орналастырыңыз:</div>
+      <div class="sort-items" id="sort-container">
+        ${items.map((item,i)=>`<div class="sort-item" draggable="true" data-idx="${i}" ondragstart="sortDragStart(event)" ondragover="sortDragOver(event)" ondrop="sortDrop(event,this)">
+          <span class="sort-handle">⠿</span>${item}
+        </div>`).join('')}
+      </div>
+      <button class="submit-btn" style="margin-top:14px;" onclick="submitSort(${slideIndex})">Жіберу ✓</button>
+    </div>`;
+  }
+
   body.innerHTML = html;
 
   if (slide.type === 'kahoot') {
@@ -2063,6 +2444,108 @@ window.submitExit = async function(slideIndex) {
   });
   showAnswered();
 };
+
+// Photo upload
+let _photoDataUrl = null;
+window.previewPhoto = function(input, slideIndex) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    _photoDataUrl = e.target.result;
+    document.getElementById('photo-preview-student').innerHTML = `<img src="${_photoDataUrl}" style="max-width:100%;border-radius:10px;max-height:200px;object-fit:contain;">`;
+    document.getElementById('photo-submit-btn').style.display = 'inline-block';
+  };
+  reader.readAsDataURL(file);
+};
+window.submitPhoto = async function(slideIndex) {
+  if (!_photoDataUrl) return;
+  await setDoc(doc(db,'sessions',studentSessionId,'answers',`${studentName}_${slideIndex}`), {
+    studentName, answer:'[фото]', photoUrl: _photoDataUrl, slideIndex, answeredAt: serverTimestamp()
+  });
+  _photoDataUrl = null;
+  showAnswered();
+};
+
+// Word cloud
+window.submitWordCloud = async function(slideIndex) {
+  const word = (document.getElementById('word-input')?.value||'').trim();
+  if (!word) return;
+  await setDoc(doc(db,'sessions',studentSessionId,'answers',`${studentName}_${slideIndex}`), {
+    studentName, answer: word, slideIndex, answeredAt: serverTimestamp()
+  });
+  showAnswered();
+};
+
+// Sort drag-drop
+let _dragItem = null;
+window.sortDragStart = function(e) {
+  _dragItem = e.currentTarget;
+  e.dataTransfer.effectAllowed = 'move';
+};
+window.sortDragOver = function(e) {
+  e.preventDefault();
+  document.querySelectorAll('.sort-item').forEach(el=>el.classList.remove('drag-over'));
+  e.currentTarget.classList.add('drag-over');
+};
+window.sortDrop = function(e, target) {
+  e.preventDefault();
+  document.querySelectorAll('.sort-item').forEach(el=>el.classList.remove('drag-over'));
+  if (!_dragItem || _dragItem === target) return;
+  const container = document.getElementById('sort-container');
+  const items = [...container.children];
+  const dragIdx = items.indexOf(_dragItem);
+  const targetIdx = items.indexOf(target);
+  if (dragIdx < targetIdx) container.insertBefore(_dragItem, target.nextSibling);
+  else container.insertBefore(_dragItem, target);
+};
+window.submitSort = async function(slideIndex) {
+  const container = document.getElementById('sort-container');
+  const order = [...container.children].map(el=>el.textContent.trim()).join(' → ');
+  await setDoc(doc(db,'sessions',studentSessionId,'answers',`${studentName}_${slideIndex}`), {
+    studentName, answer: order, slideIndex, answeredAt: serverTimestamp()
+  });
+  showAnswered();
+};
+
+// ===== CONFETTI =====
+function launchConfetti() {
+  const canvas = document.getElementById('confetti-canvas');
+  if (!canvas) return;
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const ctx = canvas.getContext('2d');
+  const pieces = Array.from({length:120}, () => ({
+    x: Math.random()*canvas.width,
+    y: -20,
+    r: Math.random()*6+4,
+    d: Math.random()*120+30,
+    color: `hsl(${Math.random()*360},90%,60%)`,
+    tilt: Math.random()*10-5,
+    tiltAngleInc: Math.random()*0.07+0.05,
+    tiltAngle: 0
+  }));
+  let frame = 0;
+  function draw() {
+    if (frame > 180) { ctx.clearRect(0,0,canvas.width,canvas.height); return; }
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    pieces.forEach(p => {
+      p.tiltAngle += p.tiltAngleInc;
+      p.y += (Math.cos(p.d)+3+p.r/2)/2;
+      p.tilt = Math.sin(p.tiltAngle)*12;
+      ctx.beginPath();
+      ctx.lineWidth = p.r;
+      ctx.strokeStyle = p.color;
+      ctx.moveTo(p.x+p.tilt+p.r/3, p.y);
+      ctx.lineTo(p.x+p.tilt, p.y+p.tilt+p.r/5);
+      ctx.stroke();
+    });
+    frame++;
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+window.launchConfetti = launchConfetti;
 
 function showAnswered() {
   document.getElementById('answer-body').innerHTML = `
