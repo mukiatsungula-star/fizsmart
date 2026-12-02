@@ -493,6 +493,14 @@
         Жаңа сабақ жасау
       </div>
     </div>
+    <div class="section-title" style="margin-top:28px;">⚡ Дайын сабақтар (шаблон)</div>
+    <div class="lesson-grid" id="template-grid">
+      <div class="lesson-card" onclick="loadTemplate('electric-circuit')" style="cursor:pointer;border:1px solid var(--border-cyan);">
+        <div class="lesson-card-title">⚡ Электр тізбегі</div>
+        <div class="lesson-card-meta">8 сынып · 13 слайд · Ом заңы, тізбек схемасы</div>
+        <div style="margin-top:8px;font-size:0.78rem;color:var(--cyan);">▶ Шаблонды ашу</div>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -524,10 +532,19 @@
       <button class="btn-sm btn-danger" onclick="endSession()">✕ Аяқтау</button>
     </div>
     <div class="waiting-screen">
-      <div class="waiting-code-box">
-        <div class="waiting-label">Оқушылар осы кодты енгізеді:</div>
-        <div class="waiting-code" id="waiting-code-display">------</div>
-        <div class="waiting-url">fizsmart.netlify.app</div>
+      <div style="display:flex;gap:32px;align-items:flex-start;justify-content:center;flex-wrap:wrap;">
+        <div class="waiting-code-box">
+          <div class="waiting-label">Оқушылар осы кодты енгізеді:</div>
+          <div class="waiting-code" id="waiting-code-display">------</div>
+          <div class="waiting-url" id="waiting-url-display">mukiatsungula-star.github.io/fizsmart</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:10px;">
+          <div style="font-size:0.8rem;color:var(--muted);font-weight:600;letter-spacing:.05em;">немесе QR сканерлеңіз</div>
+          <div id="qr-container" style="background:#fff;border-radius:12px;padding:10px;width:160px;height:160px;display:flex;align-items:center;justify-content:center;">
+            <canvas id="qr-canvas" width="140" height="140"></canvas>
+          </div>
+          <div style="font-size:0.75rem;color:var(--muted);text-align:center;">Телефон камерасымен<br>сканерлеңіз</div>
+        </div>
       </div>
       <div class="students-joined">Қосылды: <span id="joined-count">0</span> оқушы</div>
       <div class="students-list-preview" id="students-list-preview"></div>
@@ -621,13 +638,17 @@
 <div class="modal-overlay" id="modal-slide-type">
   <div class="modal-card">
     <div class="modal-title">Слайд түрін таңдаңыз</div>
-    <div style="display:flex;flex-direction:column;gap:10px;">
-      <button class="btn-primary" onclick="selectSlideType('info')" style="background:#1a56db">📋 Ақпараттық слайд</button>
-      <button class="btn-primary" onclick="selectSlideType('test')" style="background:#8b5cf6">✅ Тест (4 жауап)</button>
-      <button class="btn-primary" onclick="selectSlideType('kahoot')" style="background:#f97316">🎮 Kahoot ойын</button>
-      <button class="btn-primary" onclick="selectSlideType('open')" style="background:#0891b2">✏️ Ашық жауап</button>
-      <button class="btn-primary" onclick="selectSlideType('matching')" style="background:#16a34a">🔗 Сәйкестендіру</button>
-      <button class="btn-primary" onclick="selectSlideType('exit')" style="background:#dc2626">🚪 Шығу билеті</button>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <button class="btn-primary" onclick="selectSlideType('info')" style="background:rgba(99,102,241,0.2);color:#a5b4fc;border:1px solid rgba(99,102,241,0.4);">📋 Ақпарат</button>
+      <button class="btn-primary" onclick="selectSlideType('test')" style="background:rgba(124,58,237,0.2);color:#c4b5fd;border:1px solid rgba(124,58,237,0.4);">✅ Тест</button>
+      <button class="btn-primary" onclick="selectSlideType('open')" style="background:rgba(14,165,233,0.2);color:#7dd3fc;border:1px solid rgba(14,165,233,0.4);">✏️ Ашық жауап</button>
+      <button class="btn-primary" onclick="selectSlideType('matching')" style="background:rgba(16,185,129,0.2);color:#6ee7b7;border:1px solid rgba(16,185,129,0.4);">🔗 Сәйкестендіру</button>
+      <button class="btn-primary" onclick="selectSlideType('problem')" style="background:rgba(245,158,11,0.2);color:#fcd34d;border:1px solid rgba(245,158,11,0.4);">🧮 Есеп шығару</button>
+      <button class="btn-primary" onclick="selectSlideType('graph')" style="background:rgba(239,68,68,0.2);color:#fca5a5;border:1px solid rgba(239,68,68,0.4);">📈 График</button>
+      <button class="btn-primary" onclick="selectSlideType('simulation')" style="background:rgba(0,212,255,0.2);color:var(--cyan);border:1px solid rgba(0,212,255,0.4);">⚡ Симуляция</button>
+      <button class="btn-primary" onclick="selectSlideType('experiment')" style="background:rgba(251,146,60,0.2);color:#fdba74;border:1px solid rgba(251,146,60,0.4);">🔬 Тәжірибе</button>
+      <button class="btn-primary" onclick="selectSlideType('whiteboard')" style="background:rgba(255,255,255,0.08);color:#e2e8f0;border:1px solid rgba(255,255,255,0.2);grid-column:1/-1;">🖊️ Ақ тақта (сурет + калькулятор)</button>
+      <button class="btn-primary" onclick="selectSlideType('exit')" style="background:rgba(244,63,94,0.15);color:#fb7185;border:1px solid rgba(244,63,94,0.3);grid-column:1/-1;">🚪 Шығу билеті</button>
     </div>
     <div class="modal-buttons">
       <button class="btn-sm btn-back" onclick="closeModal('modal-slide-type')">Болдырмау</button>
@@ -689,7 +710,11 @@ function generateCode() {
   return Math.floor(100000 + Math.random() * 900000).toString();
 }
 function slideTypeLabel(type) {
-  const map = { info:'Ақпарат', test:'Тест', kahoot:'Kahoot', open:'Ашық', matching:'Сәйкес', exit:'Шығу' };
+  const map = {
+    info:'Ақпарат', test:'Тест', kahoot:'Kahoot', open:'Ашық', whiteboard:'Ақ тақта',
+    matching:'Сәйкес', exit:'Шығу',
+    problem:'Есеп', graph:'График', simulation:'Симуляция', experiment:'Тәжірибе'
+  };
   return map[type] || type;
 }
 
@@ -699,7 +724,23 @@ window.showAuth = function(role) {
   isAuthLogin = true;
   updateAuthUI();
 };
-window.showStudentJoin = function() { showScreen('screen-student-join'); };
+window.showStudentJoin = function() {
+  showScreen('screen-student-join');
+  // Auto-fill code from URL ?join=CODE
+  if (window._autoJoinCode) {
+    const inp = document.getElementById('join-code-input');
+    if (inp) { inp.value = window._autoJoinCode; window._autoJoinCode = null; }
+    // Focus name field
+    setTimeout(() => { const n = document.getElementById('join-name-input'); if(n) n.focus(); }, 100);
+  }
+};
+
+// Auto-trigger student join if URL has ?join= param
+window.addEventListener('DOMContentLoaded', () => {
+  if (window._autoJoinCode) {
+    setTimeout(() => window.showStudentJoin(), 800);
+  }
+});
 
 window.toggleAuthMode = function() {
   isAuthLogin = !isAuthLogin;
@@ -795,6 +836,121 @@ window.createNewLesson = function() {
   showScreen('screen-editor');
 };
 
+const TEMPLATES = {
+  'electric-circuit': {
+    title: '⚡ Электр тізбегі — 8 сынып',
+    subject: 'Физика',
+    slides: [
+      {
+        type: 'info',
+        title: 'Электр тізбегі дегеніміз не?',
+        body: 'Электр тізбегі — тұйық жол арқылы электр тогының өтуін қамтамасыз ететін өткізгіштер мен құрылғылар жиынтығы.\n\n🔑 Негізгі бөліктер:\n• Ток көзі (батарея, аккумулятор)\n• Өткізгіш (сым)\n• Тұтынушы (шам, резистор)\n• Ажыратқыш'
+      },
+      {
+        type: 'info',
+        title: 'Тізбек схемасы — белгілер',
+        body: 'Электр тізбегін сурет арқылы емес, шартты белгілермен схема түрінде бейнелейміз.\n\n⚡ Ток көзі: ━┤├━\n💡 Шам: ━⊗━\n🔲 Резистор: ━□━\n🔛 Ажыратқыш: ━/━\n📏 Амперметр: ━A━\n📐 Вольтметр: ━V━'
+      },
+      {
+        type: 'whiteboard',
+        title: 'Тізбек схемасын сызыңыз',
+        instruction: 'Батарея, шам және ажыратқыштан тұратын қарапайым тізбек схемасын сызыңыз'
+      },
+      {
+        type: 'test',
+        title: 'Электр тізбегінің міндетті бөлігі қайсысы?',
+        body: '',
+        options: ['Ток көзі', 'Шам', 'Микрофон', 'Динамик'],
+        correct: 0
+      },
+      {
+        type: 'info',
+        title: 'Ом заңы — U = I × R',
+        body: '⚡ Ом заңы:\n\nU = I × R\n\n• U — кернеу (Вольт, В)\n• I — ток күші (Ампер, А)\n• R — кедергі (Ом, Ω)\n\n📌 Георг Симон Ом 1827 жылы ашқан.\n\n🔺 Кернеу өссе → ток артады\n🔺 Кедергі өссе → ток азаяды'
+      },
+      {
+        type: 'simulation',
+        title: 'Ом заңын зерттейміз',
+        body: 'Слайдерлерді жылжытып, U, I, R арасындағы байланысты байқаңыз',
+        simType: 'ohm'
+      },
+      {
+        type: 'problem',
+        title: 'Есеп: Ток күшін табыңыз',
+        body: '',
+        given: 'U = 12 В\nR = 4 Ом',
+        find: 'Ток күші I — ?',
+        answerNum: '3 А'
+      },
+      {
+        type: 'test',
+        title: 'Кернеу 6В, кедергі 2Ом болса, ток күші қанша?',
+        body: 'Формуланы қолданыңыз: I = U/R',
+        options: ['12 А', '3 А', '8 А', '0.3 А'],
+        correct: 1
+      },
+      {
+        type: 'info',
+        title: 'Тізбектің тізбектей және параллель жалғануы',
+        body: '🔗 Тізбектей жалғану:\n• Ток бір жолмен өтеді\n• R жалпы = R₁ + R₂ + ...\n• Ток бірдей: I₁ = I₂\n\n⚡ Параллель жалғану:\n• Ток бірнеше жолмен өтеді\n• 1/R жалпы = 1/R₁ + 1/R₂\n• Кернеу бірдей: U₁ = U₂'
+      },
+      {
+        type: 'matching',
+        title: 'Ұғымдарды сәйкестендіріңіз',
+        body: '',
+        pairs: [
+          { left: 'Кернеу', right: 'Вольт (В)' },
+          { left: 'Ток күші', right: 'Ампер (А)' },
+          { left: 'Кедергі', right: 'Ом (Ω)' },
+          { left: 'Ом заңы', right: 'U = I × R' }
+        ]
+      },
+      {
+        type: 'graph',
+        title: 'I-U графигін талдаңыз',
+        body: 'Кедергі тұрақты (R = 2 Ом) кезіндегі I-U тәуелділігі',
+        xlabel: 'U, В',
+        ylabel: 'I, А',
+        points: [{x:0,y:0},{x:2,y:1},{x:4,y:2},{x:6,y:3},{x:8,y:4},{x:10,y:5}],
+        graphQuestion: 'U = 7В кезінде ток күші қанша болады?',
+        answerNum: '3.5 А'
+      },
+      {
+        type: 'experiment',
+        title: 'Тәжірибелік жұмыс: Ом заңын тексеру',
+        body: '',
+        goal: 'Кернеу мен ток арасындағы байланысты тәжірибе арқылы дәлелдеу',
+        steps: [
+          'Батарея, амперметр, резистор (10 Ом), вольтметрді тізбектей жалғаңыз',
+          'Ажыратқышты жабыңыз, амперметр мен вольтметр көрсеткішін жазыңыз',
+          'Тізбекке екінші батарея қосыңыз — кернеу өзгерісін байқаңыз',
+          'I = U/R формуласымен есептеп, тәжірибе нәтижесімен салыстырыңыз'
+        ],
+        observe: 'Кернеу 2 есе өссе, ток күші ...'
+      },
+      {
+        type: 'exit',
+        title: 'Шығу билеті — Электр тізбегі',
+        body: 'Бүгін не үйрендіңіз? Сабақты бағалаңыз.'
+      }
+    ]
+  }
+};
+
+window.loadTemplate = function(key) {
+  const tpl = TEMPLATES[key];
+  if (!tpl) return;
+  currentLesson = {
+    title: tpl.title,
+    slides: JSON.parse(JSON.stringify(tpl.slides)),
+    teacherId: currentUser.uid,
+    subject: tpl.subject || 'Физика'
+  };
+  currentSlideIndex = 0;
+  renderEditor();
+  showScreen('screen-editor');
+};
+
 window.openLesson = function(id) {
   currentLesson = lessons.find(l => l.id === id);
   if (!currentLesson) return;
@@ -874,6 +1030,47 @@ function saveCurrentSlide() {
       slide.pairs.push({left: el.value, right: right ? right.value : ''});
     });
   }
+  if (slide.type === 'problem') {
+    const g = document.getElementById('slide-given');
+    const f = document.getElementById('slide-find');
+    const a = document.getElementById('slide-answer-num');
+    if (g) slide.given = g.value;
+    if (f) slide.find = f.value;
+    if (a) slide.answerNum = a.value;
+  }
+  if (slide.type === 'graph') {
+    const xl = document.getElementById('graph-xlabel');
+    const yl = document.getElementById('graph-ylabel');
+    const pt = document.getElementById('graph-points');
+    const gq = document.getElementById('graph-question');
+    const ga = document.getElementById('graph-answer');
+    if (xl) slide.xlabel = xl.value;
+    if (yl) slide.ylabel = yl.value;
+    if (pt) {
+      slide.points = pt.value.split('\n').map(l => {
+        const [x,y] = l.split(',').map(Number);
+        return {x: isNaN(x)?0:x, y: isNaN(y)?0:y};
+      }).filter(p => !isNaN(p.x));
+    }
+    if (gq) slide.graphQuestion = gq.value;
+    if (ga) slide.answerNum = ga.value;
+  }
+  if (slide.type === 'simulation') {
+    const st = document.getElementById('sim-type');
+    if (st) slide.simType = st.value;
+  }
+  if (slide.type === 'experiment') {
+    const eg = document.getElementById('exp-goal');
+    const es = document.getElementById('exp-steps');
+    const eo = document.getElementById('exp-observe');
+    if (eg) slide.goal = eg.value;
+    if (es) slide.steps = es.value.split('\n').filter(s=>s.trim());
+    if (eo) slide.observe = eo.value;
+  }
+  if (slide.type === 'whiteboard') {
+    const wi = document.getElementById('wb-instruction');
+    if (wi) slide.instruction = wi.value;
+  }
 }
 
 function renderSlideEditor() {
@@ -939,12 +1136,93 @@ function renderSlideEditor() {
   }
 
   if (type === 'open') {
-    html += `<div style="color:var(--muted);font-size:0.85rem;padding:10px;background:#f8fafc;border-radius:8px;">
-      ℹ️ Оқушылар бос жауап жазады. Мұғалім жауаптарды реалды уақытта көре алады.</div>`;
+    html += `<div style="color:var(--muted);font-size:0.85rem;padding:10px;background:var(--card2);border-radius:8px;border:1px solid var(--border);">
+      ℹ️ Оқушылар бос жауап жазады. Мұғалім жауаптарды реалды уақытта көреді.</div>`;
+  }
+
+  if (type === 'problem') {
+    html += `
+      <div>
+        <div class="field-label">Берілген шамалар (әрқайсысын жаңа жолға)</div>
+        <textarea class="field-textarea" id="slide-given" rows="3" placeholder="m = 2 кг\nv = 5 м/с\ng = 10 м/с²">${slide.given||''}</textarea>
+      </div>
+      <div>
+        <div class="field-label">Табу керек</div>
+        <input class="field-input" id="slide-find" value="${slide.find||''}" placeholder="Мысалы: Кинетикалық энергия Ek — ?">
+      </div>
+      <div>
+        <div class="field-label">Дұрыс жауап (санмен)</div>
+        <input class="field-input" id="slide-answer-num" type="text" value="${slide.answerNum||''}" placeholder="Мысалы: 25 Дж">
+      </div>`;
+  }
+
+  if (type === 'graph') {
+    const pts = (slide.points||[{x:0,y:0},{x:1,y:2},{x:2,y:4},{x:3,y:6}]).map(p=>`${p.x},${p.y}`).join('\n');
+    html += `
+      <div>
+        <div class="field-label">X осі атауы</div>
+        <input class="field-input" id="graph-xlabel" value="${slide.xlabel||'t, с'}" placeholder="Мысалы: t, с">
+      </div>
+      <div>
+        <div class="field-label">Y осі атауы</div>
+        <input class="field-input" id="graph-ylabel" value="${slide.ylabel||'v, м/с'}" placeholder="Мысалы: v, м/с">
+      </div>
+      <div>
+        <div class="field-label">Нүктелер (x,y форматында, әрқайсысы жаңа жолға)</div>
+        <textarea class="field-textarea" id="graph-points" rows="4" placeholder="0,0\n1,2\n2,4\n3,6">${pts}</textarea>
+      </div>
+      <div>
+        <div class="field-label">Оқушыға сұрақ / Не табу керек?</div>
+        <input class="field-input" id="graph-question" value="${slide.graphQuestion||''}" placeholder="Мысалы: t=4с кезіндегі жылдамдықты табыңыз">
+      </div>
+      <div>
+        <div class="field-label">Дұрыс жауап</div>
+        <input class="field-input" id="graph-answer" value="${slide.answerNum||''}" placeholder="Мысалы: 8 м/с">
+      </div>`;
+  }
+
+  if (type === 'simulation') {
+    html += `
+      <div>
+        <div class="field-label">Симуляция түрі</div>
+        <select class="field-input" id="sim-type">
+          <option value="ohm" ${(slide.simType||'ohm')==='ohm'?'selected':''}>⚡ Ом заңы (U, I, R)</option>
+          <option value="kinematics" ${slide.simType==='kinematics'?'selected':''}>🚀 Кинематика (v, a, t)</option>
+          <option value="pendulum" ${slide.simType==='pendulum'?'selected':''}>🌀 Маятник (ұзындық, кезең)</option>
+        </select>
+      </div>
+      <div style="color:var(--muted);font-size:0.85rem;padding:10px;background:var(--card2);border-radius:8px;border:1px solid var(--border);">
+        ℹ️ Оқушылар слайдерлер арқылы мәндерді өзгертіп, нәтижені байқайды және сұраққа жауап жазады.</div>`;
+  }
+
+  if (type === 'experiment') {
+    const steps = (slide.steps||['','','']).join('\n');
+    html += `
+      <div>
+        <div class="field-label">Тәжірибе мақсаты</div>
+        <input class="field-input" id="exp-goal" value="${slide.goal||''}" placeholder="Мысалы: Ом заңын тексеру">
+      </div>
+      <div>
+        <div class="field-label">Қадамдар (әрқайсысын жаңа жолға)</div>
+        <textarea class="field-textarea" id="exp-steps" rows="5" placeholder="1. Схеманы жинаңыз\n2. Кернеуді өлшеңіз\n3. Токты жазыңыз">${steps}</textarea>
+      </div>
+      <div>
+        <div class="field-label">Оқушы жазатын бақылау (не байқады?)</div>
+        <input class="field-input" id="exp-observe" value="${slide.observe||''}" placeholder="Мысалы: Кернеу 2 есе өссе, ток...">
+      </div>`;
+  }
+
+  if (type === 'whiteboard') {
+    html += `<div style="color:var(--muted);font-size:0.85rem;padding:10px;background:var(--card2);border-radius:8px;border:1px solid var(--border);">
+      🖊️ Ақ тақта слайды — оқушылар мен мұғалім бірге сурет сала алады, фигуралар қояды, калькулятор пайдаланады.</div>
+      <div>
+        <div class="field-label">Нұсқаулық мәтін (міндетті емес)</div>
+        <input class="field-input" id="wb-instruction" value="${slide.instruction||''}" placeholder="Мысалы: Параллель тізбек схемасын сызыңыз">
+      </div>`;
   }
 
   if (type === 'exit') {
-    html += `<div style="color:var(--muted);font-size:0.85rem;padding:10px;background:#f8fafc;border-radius:8px;">
+    html += `<div style="color:var(--muted);font-size:0.85rem;padding:10px;background:var(--card2);border-radius:8px;border:1px solid var(--border);">
       ℹ️ Оқушылар сабақты 1-5 жұлдызбен бағалайды және пікір жазады.</div>`;
   }
 
@@ -1010,6 +1288,10 @@ window.startSession = async function() {
   showScreen('screen-live');
   document.getElementById('waiting-view').style.display = '';
   document.getElementById('presenting-view').classList.add('hidden');
+  // Generate QR code
+  const joinUrl = `${location.origin}${location.pathname}?join=${sessionCode}`;
+  document.getElementById('waiting-url-display').textContent = location.hostname + location.pathname;
+  generateQR(joinUrl, document.getElementById('qr-canvas'));
 
   // Listen for students joining
   studentsUnsubscribe = onSnapshot(collection(db, 'sessions', sessionId, 'students'), (snap) => {
@@ -1060,6 +1342,64 @@ function renderLiveSlide() {
       </div>`;
     });
     html += `</div>`;
+  }
+  if (slide.type === 'problem') {
+    const givens = (slide.given||'').split('\n').filter(s=>s.trim());
+    html += `<div style="background:var(--card2);border:1px solid var(--border-cyan);border-radius:12px;padding:20px;margin-top:12px;">
+      <div style="font-size:0.75rem;font-weight:700;color:var(--cyan);margin-bottom:10px;letter-spacing:.06em;">БЕРІЛГЕН</div>
+      ${givens.map(g=>`<div style="font-family:monospace;font-size:1.05rem;margin-bottom:4px;">${g}</div>`).join('')}
+      ${slide.find?`<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);font-size:0.9rem;color:var(--muted);"><span style="color:var(--cyan);">Табу:</span> ${slide.find}</div>`:''}
+      ${slide.answerNum?`<div style="margin-top:10px;font-size:0.85rem;color:var(--muted);">Жауап: <span style="color:var(--success);font-weight:700;">${slide.answerNum}</span></div>`:''}
+    </div>`;
+  }
+  if (slide.type === 'graph') {
+    const pts = slide.points || [];
+    if (pts.length >= 2) {
+      const W=360, H=220, PAD=44;
+      const xs=pts.map(p=>p.x), ys=pts.map(p=>p.y);
+      const minX=Math.min(...xs,0), maxX=Math.max(...xs,1);
+      const minY=Math.min(...ys,0), maxY=Math.max(...ys,1);
+      const toX=x=>PAD+(x-minX)/(maxX-minX)*(W-PAD*2);
+      const toY=y=>H-PAD-(y-minY)/(maxY-minY)*(H-PAD*2);
+      const poly=pts.map(p=>`${toX(p.x).toFixed(1)},${toY(p.y).toFixed(1)}`).join(' ');
+      html += `<div style="margin-top:12px;background:var(--card2);border-radius:12px;padding:16px;">
+        <svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;max-width:420px;margin:0 auto;">
+          <line x1="${PAD}" y1="${PAD}" x2="${PAD}" y2="${H-PAD}" stroke="#8899b4" stroke-width="1.5"/>
+          <line x1="${PAD}" y1="${H-PAD}" x2="${W-PAD}" y2="${H-PAD}" stroke="#8899b4" stroke-width="1.5"/>
+          <text x="${W/2}" y="${H-6}" fill="#8899b4" font-size="12" text-anchor="middle">${slide.xlabel||'x'}</text>
+          <text x="10" y="${H/2}" fill="#8899b4" font-size="12" text-anchor="middle" transform="rotate(-90,10,${H/2})">${slide.ylabel||'y'}</text>
+          <polyline points="${poly}" fill="none" stroke="#00d4ff" stroke-width="2.5" stroke-linejoin="round"/>
+          ${pts.map(p=>`<circle cx="${toX(p.x).toFixed(1)}" cy="${toY(p.y).toFixed(1)}" r="4" fill="#00d4ff"/>`).join('')}
+        </svg>
+        ${slide.graphQuestion?`<div style="margin-top:8px;font-size:0.9rem;color:var(--cyan);font-weight:600;">❓ ${slide.graphQuestion}</div>`:''}
+        ${slide.answerNum?`<div style="font-size:0.85rem;color:var(--muted);margin-top:4px;">Жауап: <span style="color:var(--success);font-weight:700;">${slide.answerNum}</span></div>`:''}
+      </div>`;
+    }
+  }
+  if (slide.type === 'simulation') {
+    const labels = {ohm:'⚡ Ом заңы  U=IR',kinematics:'🚀 Кинематика  v=at',pendulum:'🕰 Маятник  T=2π√(L/g)'};
+    html += `<div style="margin-top:12px;background:var(--card2);border-radius:12px;padding:16px;text-align:center;">
+      <div style="font-size:1.1rem;font-weight:700;color:var(--cyan);">${labels[slide.simType]||slide.simType}</div>
+      <div style="font-size:0.85rem;color:var(--muted);margin-top:6px;">Оқушылар интерактивті симуляциямен жұмыс жасауда</div>
+    </div>`;
+  }
+  if (slide.type === 'experiment') {
+    const steps = slide.steps || [];
+    html += `<div style="margin-top:12px;background:var(--card2);border-radius:12px;padding:16px;">
+      ${slide.goal?`<div style="font-size:0.8rem;color:var(--cyan);font-weight:700;margin-bottom:10px;">МАҚСАТ: ${slide.goal}</div>`:''}
+      ${steps.slice(0,3).map((s,i)=>`<div style="display:flex;gap:8px;margin-bottom:6px;align-items:flex-start;">
+        <span style="min-width:20px;height:20px;border-radius:50%;background:var(--cyan-dim);border:1px solid var(--border-cyan);color:var(--cyan);font-size:0.72rem;font-weight:700;display:flex;align-items:center;justify-content:center;">${i+1}</span>
+        <span style="font-size:0.88rem;color:var(--text);">${s}</span>
+      </div>`).join('')}
+      ${steps.length>3?`<div style="font-size:0.8rem;color:var(--muted);">+${steps.length-3} қадам...</div>`:''}
+    </div>`;
+  }
+  if (slide.type === 'whiteboard') {
+    html += `<div style="margin-top:12px;background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:12px;text-align:center;">
+      <div style="font-size:1rem;font-weight:700;color:var(--cyan);">🖊️ Ақ тақта белсенді</div>
+      ${slide.instruction?`<div style="font-size:0.85rem;color:var(--muted);margin-top:6px;">${slide.instruction}</div>`:''}
+      <div style="font-size:0.8rem;color:var(--muted);margin-top:8px;">Оқушылар сурет салуда...</div>
+    </div>`;
   }
   container.innerHTML = html;
 }
@@ -1183,6 +1523,339 @@ window.joinSession = async function() {
   });
 };
 
+// ===== QR CODE GENERATOR (pure JS, no library) =====
+function generateQR(text, canvas) {
+  // Use qrcode.js from CDN via dynamic script load
+  if (window._qrLoaded) { _drawQR(text, canvas); return; }
+  const s = document.createElement('script');
+  s.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
+  s.onload = () => { window._qrLoaded = true; _drawQR(text, canvas); };
+  document.head.appendChild(s);
+}
+function _drawQR(text, canvas) {
+  try {
+    const div = document.createElement('div');
+    new QRCode(div, { text, width: 140, height: 140, colorDark:'#000', colorLight:'#fff', correctLevel: QRCode.CorrectLevel.M });
+    setTimeout(() => {
+      const img = div.querySelector('img') || div.querySelector('canvas');
+      if (!img) return;
+      const ctx = canvas.getContext('2d');
+      if (img.tagName === 'CANVAS') {
+        ctx.drawImage(img, 0, 0, 140, 140);
+      } else {
+        const i = new Image(); i.onload = () => ctx.drawImage(i, 0, 0, 140, 140); i.src = img.src;
+      }
+    }, 200);
+  } catch(e) { console.warn('QR error', e); }
+}
+
+// ===== AUTO-JOIN FROM URL ?join=CODE =====
+(function() {
+  const params = new URLSearchParams(location.search);
+  const joinCode = params.get('join');
+  if (joinCode) {
+    // Wait for Firebase auth then auto-fill student join
+    window._autoJoinCode = joinCode;
+  }
+})();
+
+function buildWhiteboard(slide, slideIndex) {
+  const id = `wb-${slideIndex}`;
+  return `<div style="width:100%;max-width:700px;">
+    ${slide.instruction ? `<div style="font-size:0.9rem;color:var(--cyan);font-weight:600;margin-bottom:10px;">📋 ${slide.instruction}</div>` : ''}
+    <!-- Toolbar -->
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;align-items:center;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:8px 12px;">
+      <!-- Tools -->
+      <button onclick="wbTool('${id}','pen')" id="${id}-tool-pen" style="background:var(--cyan-dim);border:1px solid var(--border-cyan);color:var(--cyan);border-radius:6px;padding:5px 10px;cursor:pointer;font-size:0.85rem;" title="Қалам">✏️</button>
+      <button onclick="wbTool('${id}','eraser')" id="${id}-tool-eraser" style="background:var(--card);border:1px solid var(--border);color:var(--muted);border-radius:6px;padding:5px 10px;cursor:pointer;font-size:0.85rem;" title="Өшіргіш">⬜</button>
+      <div style="width:1px;height:28px;background:var(--border);margin:0 2px;"></div>
+      <!-- Shapes -->
+      <button onclick="wbShape('${id}','line')" style="background:var(--card);border:1px solid var(--border);color:var(--muted);border-radius:6px;padding:5px 10px;cursor:pointer;font-size:0.85rem;" title="Сызық">╱</button>
+      <button onclick="wbShape('${id}','rect')" style="background:var(--card);border:1px solid var(--border);color:var(--muted);border-radius:6px;padding:5px 10px;cursor:pointer;font-size:0.85rem;" title="Тіктөртбұрыш">▭</button>
+      <button onclick="wbShape('${id}','circle')" style="background:var(--card);border:1px solid var(--border);color:var(--muted);border-radius:6px;padding:5px 10px;cursor:pointer;font-size:0.85rem;" title="Шеңбер">○</button>
+      <button onclick="wbShape('${id}','arrow')" style="background:var(--card);border:1px solid var(--border);color:var(--muted);border-radius:6px;padding:5px 10px;cursor:pointer;font-size:0.85rem;" title="Көрсеткі">→</button>
+      <div style="width:1px;height:28px;background:var(--border);margin:0 2px;"></div>
+      <!-- Colors -->
+      ${['#ffffff','#00d4ff','#f43f5e','#10b981','#f59e0b','#a78bfa'].map(c=>`<button onclick="wbColor('${id}','${c}')" style="width:22px;height:22px;border-radius:50%;background:${c};border:2px solid transparent;cursor:pointer;" id="${id}-clr-${c.replace('#','')}"></button>`).join('')}
+      <div style="width:1px;height:28px;background:var(--border);margin:0 2px;"></div>
+      <!-- Brush size -->
+      <select onchange="wbSize('${id}',this.value)" style="background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:4px 6px;font-size:0.8rem;cursor:pointer;">
+        <option value="2">Жіңішке</option>
+        <option value="4" selected>Орта</option>
+        <option value="8">Жуан</option>
+        <option value="16">Өте жуан</option>
+      </select>
+      <button onclick="wbUndo('${id}')" style="background:var(--card);border:1px solid var(--border);color:var(--muted);border-radius:6px;padding:5px 10px;cursor:pointer;font-size:0.85rem;" title="Артқа">↩</button>
+      <button onclick="wbClear('${id}')" style="background:rgba(244,63,94,0.1);border:1px solid rgba(244,63,94,0.3);color:#fb7185;border-radius:6px;padding:5px 10px;cursor:pointer;font-size:0.85rem;">🗑</button>
+      <!-- Calculator toggle -->
+      <button onclick="wbCalc('${id}')" style="background:rgba(124,58,237,0.2);border:1px solid rgba(124,58,237,0.4);color:#c4b5fd;border-radius:6px;padding:5px 10px;cursor:pointer;font-size:0.85rem;margin-left:auto;">🧮 Калькулятор</button>
+    </div>
+    <!-- Canvas -->
+    <div style="position:relative;">
+      <canvas id="${id}-canvas" width="680" height="380"
+        style="display:block;width:100%;border-radius:10px;background:#1a2235;border:1px solid var(--border);cursor:crosshair;touch-action:none;"
+        onmousedown="wbStart(event,'${id}')" onmousemove="wbMove(event,'${id}')" onmouseup="wbEnd(event,'${id}')" onmouseleave="wbEnd(event,'${id}')"
+        ontouchstart="wbStart(event,'${id}')" ontouchmove="wbMove(event,'${id}')" ontouchend="wbEnd(event,'${id}')">
+      </canvas>
+      <!-- Calculator popup -->
+      <div id="${id}-calc" style="display:none;position:absolute;top:10px;right:10px;background:var(--card);border:1px solid var(--border-cyan);border-radius:12px;padding:12px;width:200px;z-index:10;box-shadow:0 8px 32px rgba(0,0,0,0.5);">
+        <div id="${id}-calc-screen" style="background:var(--card2);border-radius:8px;padding:10px;text-align:right;font-size:1.3rem;font-weight:700;color:var(--cyan);margin-bottom:8px;min-height:44px;word-break:break-all;">0</div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;">
+          ${['C','±','%','÷','7','8','9','×','4','5','6','−','1','2','3','+','0','.','⌫','='].map(k=>`<button onclick="wbCalcKey('${id}','${k}')" style="padding:8px 4px;border-radius:6px;border:none;cursor:pointer;font-size:0.9rem;font-weight:600;${k==='='?'background:var(--cyan);color:#0a0e1a;grid-column:span 1;':k==='0'?'background:var(--card2);color:var(--text);':'background:var(--card2);color:var(--text);'}">${k}</button>`).join('')}
+        </div>
+      </div>
+    </div>
+    <button class="submit-btn" style="margin-top:10px;" onclick="wbSubmit('${id}',${slideIndex})">Дайын — жіберу ✓</button>
+  </div>`;
+}
+
+// ===== WHITEBOARD LOGIC =====
+(function(){
+  const state = {}; // keyed by wbId
+  function getS(id) {
+    if (!state[id]) state[id] = {tool:'pen', color:'#ffffff', size:4, drawing:false, shape:null, shapeStart:null, snapshot:null, history:[], calcVal:'0', calcOp:null, calcPrev:null, calcNew:false};
+    return state[id];
+  }
+  function getCanvas(id) { return document.getElementById(id+'-canvas'); }
+  function getCtx(id) { const c=getCanvas(id); return c?c.getContext('2d'):null; }
+  function getPos(e,canvas) {
+    const r=canvas.getBoundingClientRect(), scaleX=canvas.width/r.width, scaleY=canvas.height/r.height;
+    if (e.touches) return {x:(e.touches[0].clientX-r.left)*scaleX, y:(e.touches[0].clientY-r.top)*scaleY};
+    return {x:(e.clientX-r.left)*scaleX, y:(e.clientY-r.top)*scaleY};
+  }
+  window.wbTool = function(id,t) { getS(id).tool=t; getS(id).shape=null; const c=getCanvas(id); if(c) c.style.cursor=t==='eraser'?'cell':'crosshair'; };
+  window.wbShape = function(id,s) { const st=getS(id); st.shape=s; st.tool='shape'; const c=getCanvas(id); if(c) c.style.cursor='crosshair'; };
+  window.wbColor = function(id,c) { getS(id).color=c; };
+  window.wbSize = function(id,s) { getS(id).size=+s; };
+  window.wbCalc = function(id) { const el=document.getElementById(id+'-calc'); if(el) el.style.display=el.style.display==='none'?'block':'none'; };
+  window.wbClear = function(id) { const ctx=getCtx(id); const c=getCanvas(id); if(!ctx) return; ctx.clearRect(0,0,c.width,c.height); getS(id).history=[]; };
+  window.wbUndo = function(id) { const st=getS(id); const ctx=getCtx(id); const c=getCanvas(id); if(!ctx||!st.history.length) return; st.history.pop(); ctx.clearRect(0,0,c.width,c.height); st.history.forEach(img=>{ const i=new Image(); i.onload=()=>ctx.drawImage(i,0,0); i.src=img; }); };
+  window.wbStart = function(e,id) {
+    e.preventDefault(); const st=getS(id); const ctx=getCtx(id); const c=getCanvas(id); if(!ctx) return;
+    st.drawing=true; const p=getPos(e,c);
+    st.snapshot=ctx.getImageData(0,0,c.width,c.height);
+    if(st.tool==='pen'||st.tool==='eraser') { ctx.beginPath(); ctx.moveTo(p.x,p.y); }
+    if(st.tool==='shape') st.shapeStart=p;
+  };
+  window.wbMove = function(e,id) {
+    e.preventDefault(); const st=getS(id); if(!st.drawing) return;
+    const ctx=getCtx(id); const c=getCanvas(id); if(!ctx) return;
+    const p=getPos(e,c);
+    if(st.tool==='pen') { ctx.strokeStyle=st.color; ctx.lineWidth=st.size; ctx.lineCap='round'; ctx.lineJoin='round'; ctx.lineTo(p.x,p.y); ctx.stroke(); }
+    else if(st.tool==='eraser') { ctx.strokeStyle='#1a2235'; ctx.lineWidth=st.size*4; ctx.lineCap='round'; ctx.lineTo(p.x,p.y); ctx.stroke(); }
+    else if(st.tool==='shape'&&st.shapeStart&&st.snapshot) {
+      ctx.putImageData(st.snapshot,0,0);
+      ctx.strokeStyle=st.color; ctx.lineWidth=st.size; ctx.lineCap='round';
+      const sx=st.shapeStart.x, sy=st.shapeStart.y;
+      ctx.beginPath();
+      if(st.shape==='rect') { ctx.strokeRect(sx,sy,p.x-sx,p.y-sy); }
+      else if(st.shape==='circle') { ctx.arc(sx+(p.x-sx)/2,sy+(p.y-sy)/2,Math.sqrt((p.x-sx)**2+(p.y-sy)**2)/2,0,Math.PI*2); ctx.stroke(); }
+      else if(st.shape==='line') { ctx.moveTo(sx,sy); ctx.lineTo(p.x,p.y); ctx.stroke(); }
+      else if(st.shape==='arrow') {
+        ctx.moveTo(sx,sy); ctx.lineTo(p.x,p.y); ctx.stroke();
+        const angle=Math.atan2(p.y-sy,p.x-sx);
+        ctx.beginPath(); ctx.moveTo(p.x,p.y);
+        ctx.lineTo(p.x-16*Math.cos(angle-0.4),p.y-16*Math.sin(angle-0.4));
+        ctx.lineTo(p.x-16*Math.cos(angle+0.4),p.y-16*Math.sin(angle+0.4));
+        ctx.closePath(); ctx.fillStyle=st.color; ctx.fill();
+      }
+    }
+  };
+  window.wbEnd = function(e,id) {
+    const st=getS(id); if(!st.drawing) return; st.drawing=false;
+    const c=getCanvas(id); if(!c) return;
+    st.history.push(c.toDataURL()); if(st.history.length>30) st.history.shift();
+    if(st.tool==='shape') st.snapshot=null;
+  };
+  window.wbSubmit = async function(id, slideIndex) {
+    const c=getCanvas(id); if(!c) return;
+    const dataUrl=c.toDataURL('image/png');
+    await setDoc(doc(db,'sessions',studentSessionId,'answers',`${studentName}_${slideIndex}`),{
+      studentName, slideIndex, answer:'[whiteboard]', imageUrl:dataUrl, type:'whiteboard', answeredAt:serverTimestamp()
+    });
+    showAnswered();
+  };
+  // Calculator logic
+  window.wbCalcKey = function(id, key) {
+    const st=getS(id); const screen=document.getElementById(id+'-calc-screen');
+    if(!screen) return;
+    if(key==='C') { st.calcVal='0'; st.calcOp=null; st.calcPrev=null; st.calcNew=false; }
+    else if(key==='⌫') { st.calcVal=st.calcVal.length>1?st.calcVal.slice(0,-1):'0'; }
+    else if(key==='±') { st.calcVal=String(-parseFloat(st.calcVal)); }
+    else if(key==='%') { st.calcVal=String(parseFloat(st.calcVal)/100); }
+    else if(['÷','×','−','+'].includes(key)) {
+      st.calcPrev=parseFloat(st.calcVal); st.calcOp=key; st.calcNew=true;
+    }
+    else if(key==='=') {
+      if(st.calcOp&&st.calcPrev!==null) {
+        const a=st.calcPrev, b=parseFloat(st.calcVal);
+        let r=a;
+        if(st.calcOp==='÷') r=b!==0?a/b:NaN;
+        else if(st.calcOp==='×') r=a*b;
+        else if(st.calcOp==='−') r=a-b;
+        else if(st.calcOp==='+') r=a+b;
+        st.calcVal=String(Math.round(r*1e10)/1e10);
+        st.calcOp=null; st.calcPrev=null; st.calcNew=false;
+      }
+    }
+    else if(key==='.') {
+      if(st.calcNew) { st.calcVal='0.'; st.calcNew=false; }
+      else if(!st.calcVal.includes('.')) st.calcVal+='.';
+    }
+    else {
+      if(st.calcNew||st.calcVal==='0') { st.calcVal=key; st.calcNew=false; }
+      else st.calcVal+=key;
+    }
+    screen.textContent=st.calcVal;
+  };
+})();
+
+function buildSimulation(slide, slideIndex) {
+  const simType = slide.simType || 'ohm';
+  const id = `sim-${slideIndex}`;
+
+  if (simType === 'ohm') {
+    return `<div class="open-answer-area" style="max-width:580px;width:100%;">
+      <div style="background:var(--card2);border:1px solid var(--border-cyan);border-radius:12px;padding:20px;margin-bottom:14px;">
+        <div style="font-size:0.78rem;font-weight:700;color:var(--cyan);margin-bottom:16px;letter-spacing:.05em;">⚡ ОМ ЗАҢЫ — U = I × R</div>
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div>
+            <label style="font-size:0.8rem;color:var(--muted);display:flex;justify-content:space-between;margin-bottom:6px;">
+              <span>Кернеу (U), В</span><span id="${id}-u-val" style="color:var(--cyan);font-weight:700;">12 В</span>
+            </label>
+            <input type="range" id="${id}-u" min="1" max="24" value="12" style="width:100%;accent-color:#00d4ff;" oninput="simOhmCalc('${id}')">
+          </div>
+          <div>
+            <label style="font-size:0.8rem;color:var(--muted);display:flex;justify-content:space-between;margin-bottom:6px;">
+              <span>Кедергі (R), Ом</span><span id="${id}-r-val" style="color:var(--violet);font-weight:700;">6 Ом</span>
+            </label>
+            <input type="range" id="${id}-r" min="1" max="12" value="6" style="width:100%;accent-color:#7c3aed;" oninput="simOhmCalc('${id}')">
+          </div>
+        </div>
+        <div style="margin-top:16px;padding:14px;background:var(--card);border-radius:10px;text-align:center;">
+          <div style="font-size:0.8rem;color:var(--muted);margin-bottom:4px;">Ток күші (I = U/R)</div>
+          <div id="${id}-result" style="font-size:2rem;font-weight:800;color:var(--success);">2.00 А</div>
+        </div>
+      </div>
+      <button class="submit-btn" onclick="submitSimAnswer('${id}',${slideIndex},'ohm')">Жіберу ✓</button>
+    </div>`;
+  }
+
+  if (simType === 'kinematics') {
+    return `<div class="open-answer-area" style="max-width:580px;width:100%;">
+      <div style="background:var(--card2);border:1px solid var(--border-cyan);border-radius:12px;padding:20px;margin-bottom:14px;">
+        <div style="font-size:0.78rem;font-weight:700;color:var(--cyan);margin-bottom:16px;letter-spacing:.05em;">🚀 КИНЕМАТИКА — v = a × t</div>
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div>
+            <label style="font-size:0.8rem;color:var(--muted);display:flex;justify-content:space-between;margin-bottom:6px;">
+              <span>Үдеу (a), м/с²</span><span id="${id}-a-val" style="color:var(--cyan);font-weight:700;">5 м/с²</span>
+            </label>
+            <input type="range" id="${id}-a" min="1" max="20" value="5" style="width:100%;accent-color:#00d4ff;" oninput="simKinCalc('${id}')">
+          </div>
+          <div>
+            <label style="font-size:0.8rem;color:var(--muted);display:flex;justify-content:space-between;margin-bottom:6px;">
+              <span>Уақыт (t), с</span><span id="${id}-t-val" style="color:var(--violet);font-weight:700;">4 с</span>
+            </label>
+            <input type="range" id="${id}-t" min="1" max="20" value="4" style="width:100%;accent-color:#7c3aed;" oninput="simKinCalc('${id}')">
+          </div>
+        </div>
+        <div style="margin-top:16px;padding:14px;background:var(--card);border-radius:10px;text-align:center;">
+          <div style="font-size:0.8rem;color:var(--muted);margin-bottom:4px;">Жылдамдық (v = a×t)</div>
+          <div id="${id}-result" style="font-size:2rem;font-weight:800;color:var(--success);">20 м/с</div>
+        </div>
+      </div>
+      <button class="submit-btn" onclick="submitSimAnswer('${id}',${slideIndex},'kinematics')">Жіберу ✓</button>
+    </div>`;
+  }
+
+  if (simType === 'pendulum') {
+    return `<div class="open-answer-area" style="max-width:580px;width:100%;">
+      <div style="background:var(--card2);border:1px solid var(--border-cyan);border-radius:12px;padding:20px;margin-bottom:14px;">
+        <div style="font-size:0.78rem;font-weight:700;color:var(--cyan);margin-bottom:16px;letter-spacing:.05em;">🕰 МАЯТНИК — T = 2π√(L/g)</div>
+        <div>
+          <label style="font-size:0.8rem;color:var(--muted);display:flex;justify-content:space-between;margin-bottom:6px;">
+            <span>Ұзындық (L), м</span><span id="${id}-l-val" style="color:var(--cyan);font-weight:700;">1.0 м</span>
+          </label>
+          <input type="range" id="${id}-l" min="10" max="400" value="100" style="width:100%;accent-color:#00d4ff;" oninput="simPendCalc('${id}')">
+        </div>
+        <div style="margin-top:16px;padding:14px;background:var(--card);border-radius:10px;text-align:center;">
+          <div style="font-size:0.8rem;color:var(--muted);margin-bottom:4px;">Тербеліс периоды (T)</div>
+          <div id="${id}-result" style="font-size:2rem;font-weight:800;color:var(--success);">2.01 с</div>
+        </div>
+        <div style="margin-top:12px;">
+          <canvas id="${id}-canvas" width="300" height="130" style="display:block;margin:0 auto;border-radius:8px;background:var(--card);"></canvas>
+        </div>
+      </div>
+      <button class="submit-btn" onclick="submitSimAnswer('${id}',${slideIndex},'pendulum')">Жіберу ✓</button>
+    </div>`;
+  }
+  return '';
+}
+
+window.simOhmCalc = function(id) {
+  const U = +document.getElementById(id+'-u').value;
+  const R = +document.getElementById(id+'-r').value;
+  document.getElementById(id+'-u-val').textContent = U + ' В';
+  document.getElementById(id+'-r-val').textContent = R + ' Ом';
+  document.getElementById(id+'-result').textContent = (U/R).toFixed(2) + ' А';
+};
+window.simKinCalc = function(id) {
+  const a = +document.getElementById(id+'-a').value;
+  const t = +document.getElementById(id+'-t').value;
+  document.getElementById(id+'-a-val').textContent = a + ' м/с²';
+  document.getElementById(id+'-t-val').textContent = t + ' с';
+  document.getElementById(id+'-result').textContent = (a*t).toFixed(1) + ' м/с';
+};
+window.simPendCalc = function(id) {
+  const L = +document.getElementById(id+'-l').value / 100;
+  document.getElementById(id+'-l-val').textContent = L.toFixed(1) + ' м';
+  const T = 2 * Math.PI * Math.sqrt(L / 9.81);
+  document.getElementById(id+'-result').textContent = T.toFixed(2) + ' с';
+  // Animate pendulum on canvas
+  const canvas = document.getElementById(id+'-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W=300, H=130, cx=150, cy=10, len=Math.min(80, L*60+20);
+  let angle = Math.PI/5, t0 = Date.now();
+  if (canvas._animId) cancelAnimationFrame(canvas._animId);
+  function draw() {
+    const elapsed = (Date.now()-t0)/1000;
+    angle = (Math.PI/5) * Math.cos(2*Math.PI/T * elapsed);
+    const bx = cx + len*Math.sin(angle), by = cy + len*Math.cos(angle);
+    ctx.clearRect(0,0,W,H);
+    ctx.strokeStyle='#8899b4'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(bx,by); ctx.stroke();
+    ctx.fillStyle='#00d4ff';
+    ctx.beginPath(); ctx.arc(bx,by,10,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='rgba(0,212,255,0.2)';
+    ctx.beginPath(); ctx.arc(cx,cy,4,0,Math.PI*2); ctx.fill();
+    canvas._animId = requestAnimationFrame(draw);
+  }
+  draw();
+};
+window.submitSimAnswer = async function(id, slideIndex, simType) {
+  let answer = '';
+  if (simType === 'ohm') {
+    const U = document.getElementById(id+'-u').value;
+    const R = document.getElementById(id+'-r').value;
+    const I = (U/R).toFixed(2);
+    answer = `U=${U}В, R=${R}Ом, I=${I}А`;
+  } else if (simType === 'kinematics') {
+    const a = document.getElementById(id+'-a').value;
+    const t = document.getElementById(id+'-t').value;
+    answer = `a=${a}м/с², t=${t}с, v=${(a*t).toFixed(1)}м/с`;
+  } else if (simType === 'pendulum') {
+    const L = document.getElementById(id+'-l').value / 100;
+    const T = (2*Math.PI*Math.sqrt(L/9.81)).toFixed(2);
+    answer = `L=${L.toFixed(1)}м, T=${T}с`;
+  }
+  if (!answer) return;
+  await setDoc(doc(db, 'sessions', studentSessionId, 'answers', `${studentName}_${slideIndex}`), {
+    studentName, slideIndex, answer, type: 'simulation', answeredAt: serverTimestamp()
+  });
+  showAnswered();
+};
+
 function renderStudentQuestion(slides, slideIndex) {
   const slide = slides[slideIndex];
   if (!slide) return;
@@ -1233,6 +1906,81 @@ function renderStudentQuestion(slides, slideIndex) {
       </div>`;
     });
     html += `<button class="submit-btn" style="margin-top:12px;" onclick="submitMatching(${slideIndex}, ${JSON.stringify(pairs).replace(/"/g,'&quot;')})">Жіберу ✓</button></div>`;
+  }
+
+  if (slide.type === 'problem') {
+    const givens = (slide.given||'').split('\n').filter(s=>s.trim());
+    html += `<div class="open-answer-area" style="max-width:640px;width:100%;">
+      <div style="background:var(--card2);border:1px solid var(--border-cyan);border-radius:12px;padding:20px;margin-bottom:14px;">
+        <div style="font-size:0.78rem;font-weight:600;color:var(--cyan);margin-bottom:10px;letter-spacing:.05em;">БЕРІЛГЕН</div>
+        ${givens.map(g=>`<div style="font-size:1rem;font-family:monospace;color:var(--text);margin-bottom:4px;">${g}</div>`).join('')}
+        ${slide.find ? `<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);font-size:0.9rem;color:var(--muted);"><span style="color:var(--cyan);">Табу:</span> ${slide.find}</div>` : ''}
+      </div>
+      <textarea id="open-answer-text" placeholder="Шешімді жазыңыз: формула, есептеу, жауап..." style="min-height:150px;"></textarea>
+      <button class="submit-btn" onclick="submitOpenAnswer(${slideIndex})">Жіберу ✓</button>
+    </div>`;
+  }
+
+  if (slide.type === 'graph') {
+    const pts = slide.points || [];
+    const W = 320, H = 220, PAD = 40;
+    const xs = pts.map(p=>p.x), ys = pts.map(p=>p.y);
+    const minX = Math.min(...xs,0), maxX = Math.max(...xs,1);
+    const minY = Math.min(...ys,0), maxY = Math.max(...ys,1);
+    const toSVGX = x => PAD + (x-minX)/(maxX-minX)*(W-PAD*2);
+    const toSVGY = y => H - PAD - (y-minY)/(maxY-minY)*(H-PAD*2);
+    const polyline = pts.map(p=>`${toSVGX(p.x).toFixed(1)},${toSVGY(p.y).toFixed(1)}`).join(' ');
+    const dots = pts.map(p=>`<circle cx="${toSVGX(p.x).toFixed(1)}" cy="${toSVGY(p.y).toFixed(1)}" r="4" fill="#00d4ff"/>`).join('');
+    html += `<div class="open-answer-area" style="max-width:640px;width:100%;">
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:14px;">
+        <svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;max-width:400px;margin:0 auto;">
+          <!-- axes -->
+          <line x1="${PAD}" y1="${PAD}" x2="${PAD}" y2="${H-PAD}" stroke="#8899b4" stroke-width="1.5"/>
+          <line x1="${PAD}" y1="${H-PAD}" x2="${W-PAD}" y2="${H-PAD}" stroke="#8899b4" stroke-width="1.5"/>
+          <!-- labels -->
+          <text x="${W/2}" y="${H-6}" fill="#8899b4" font-size="11" text-anchor="middle">${slide.xlabel||'x'}</text>
+          <text x="10" y="${H/2}" fill="#8899b4" font-size="11" text-anchor="middle" transform="rotate(-90,10,${H/2})">${slide.ylabel||'y'}</text>
+          <!-- tick marks & values -->
+          ${pts.map(p=>`
+            <line x1="${toSVGX(p.x).toFixed(1)}" y1="${H-PAD}" x2="${toSVGX(p.x).toFixed(1)}" y2="${H-PAD+4}" stroke="#8899b4" stroke-width="1"/>
+            <text x="${toSVGX(p.x).toFixed(1)}" y="${H-PAD+14}" fill="#8899b4" font-size="9" text-anchor="middle">${p.x}</text>
+            <line x1="${PAD-4}" y1="${toSVGY(p.y).toFixed(1)}" x2="${PAD}" y2="${toSVGY(p.y).toFixed(1)}" stroke="#8899b4" stroke-width="1"/>
+            <text x="${PAD-6}" y="${toSVGY(p.y).toFixed(1)+4}" fill="#8899b4" font-size="9" text-anchor="end">${p.y}</text>
+          `).join('')}
+          <!-- line + dots -->
+          <polyline points="${polyline}" fill="none" stroke="#00d4ff" stroke-width="2.5" stroke-linejoin="round"/>
+          ${dots}
+        </svg>
+        ${slide.graphQuestion ? `<div style="margin-top:10px;font-size:0.9rem;color:var(--cyan);font-weight:600;">❓ ${slide.graphQuestion}</div>` : ''}
+      </div>
+      <input id="open-answer-text" type="text" class="field-input" placeholder="Жауабыңызды жазыңыз..." style="font-size:1.1rem;padding:12px;">
+      <button class="submit-btn" style="margin-top:10px;" onclick="submitOpenAnswer(${slideIndex})">Жіберу ✓</button>
+    </div>`;
+  }
+
+  if (slide.type === 'simulation') {
+    html += buildSimulation(slide, slideIndex);
+  }
+
+  if (slide.type === 'experiment') {
+    const steps = slide.steps || [];
+    html += `<div class="open-answer-area" style="max-width:640px;width:100%;">
+      <div style="background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:14px;">
+        ${slide.goal ? `<div style="font-size:0.78rem;font-weight:600;color:var(--cyan);margin-bottom:10px;letter-spacing:.05em;">МАҚСАТ: ${slide.goal}</div>` : ''}
+        <div style="font-size:0.78rem;font-weight:600;color:var(--muted);margin-bottom:10px;letter-spacing:.05em;">ҚАДАМДАР</div>
+        ${steps.map((s,i)=>`<div style="display:flex;gap:10px;margin-bottom:8px;align-items:flex-start;">
+          <span style="min-width:22px;height:22px;border-radius:50%;background:var(--cyan-dim);border:1px solid var(--border-cyan);color:var(--cyan);font-size:0.75rem;font-weight:700;display:flex;align-items:center;justify-content:center;">${i+1}</span>
+          <span style="font-size:0.9rem;color:var(--text);line-height:1.5;">${s}</span>
+        </div>`).join('')}
+        ${slide.observe ? `<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);font-size:0.88rem;color:var(--muted);">📝 ${slide.observe}</div>` : ''}
+      </div>
+      <textarea id="open-answer-text" placeholder="Бақылауыңызды жазыңыз: не байқадыңыз?" style="min-height:120px;"></textarea>
+      <button class="submit-btn" onclick="submitOpenAnswer(${slideIndex})">Жіберу ✓</button>
+    </div>`;
+  }
+
+  if (slide.type === 'whiteboard') {
+    html += buildWhiteboard(slide, slideIndex);
   }
 
   if (slide.type === 'exit') {
