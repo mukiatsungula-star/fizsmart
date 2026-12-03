@@ -945,21 +945,83 @@ async function loadLessons() {
   });
 }
 
+function normalizeSlide(slide) {
+  const c = slide.content || {};
+  const base = { type: slide.type, title: slide.title || '', body: slide.body || '' };
+
+  if (slide.type === 'test') {
+    const allQ = c.questions || [];
+    const q = allQ[0] || {};
+    if (allQ.length <= 1) {
+      return { ...base, options: q.options || [], correct: q.answer ?? 0 };
+    }
+    // Бірнеше сұрақ — бірінші сұрақты алдыға шығарып, барлығын сақта
+    return { ...base, options: q.options || [], correct: q.answer ?? 0, allQuestions: allQ };
+  }
+  if (slide.type === 'game') {
+    if (c.type === 'matching' || c.pairs) {
+      return { ...base, type: 'matching', pairs: (c.pairs || []).map(p => ({ left: p.left || '', right: p.right || '' })) };
+    }
+    if (c.type === 'true_false') {
+      const stmt = (c.statements || [])[0] || {};
+      return { ...base, type: 'test', options: ['Дұрыс', 'Бұрыс'], correct: stmt.answer ? 0 : 1, body: stmt.text || '' };
+    }
+    if (c.type === 'categorize') {
+      return { ...base, type: 'open', body: 'Топтастырыңыз: ' + (c.categories || []).join(' / ') };
+    }
+    if (c.type === 'calculation' || c.type === 'converter_game') {
+      const p = (c.problems || c.examples || [])[0] || {};
+      return { ...base, type: 'test', options: p.options || ['A','B','C','D'], correct: p.answer ?? 0, body: p.q || p.from || '' };
+    }
+    if (c.type === 'ranking') {
+      return { ...base, type: 'sort', sortItems: (c.items || []).map(i => i.name + (i.q ? ' — ' + i.q : '')) };
+    }
+    return { ...base, type: 'open' };
+  }
+  if (slide.type === 'whiteboard') {
+    const items = (c.items || []).join('\n');
+    return { ...base, instruction: c.title ? c.title + '\n' + items : items };
+  }
+  if (slide.type === 'info') {
+    if (c.qa) {
+      return { ...base, type: 'open', body: (c.qa || []).map(q => '❓ ' + q.q + '\n✅ ' + q.a).join('\n\n') };
+    }
+    if (c.problems) {
+      const p = (c.problems || [])[0] || {};
+      return { ...base, type: 'problem', given: p.q || '', answerNum: p.solution || '' };
+    }
+    return { ...base, type: 'open' };
+  }
+  if (slide.type === 'wordcloud') {
+    return { ...base, type: 'wordcloud', instruction: slide.title };
+  }
+  if (slide.type === 'sort') {
+    return { ...base, type: 'sort', sortItems: c.words || c.items || [] };
+  }
+  if (slide.type === 'simulation') {
+    return { ...base, type: 'simulation', simType: 'ohm', body: c.description || '' };
+  }
+  return base;
+}
+
 async function loadGrade8Templates() {
   try {
-    const btn = document.getElementById('btn-load-templates');
-    if (btn) btn.textContent = 'Жүктелуде...';
-
     for (const lesson of LESSONS_8_GRADE) {
+      const normalizedSlides = (lesson.slides || []).map(normalizeSlide);
       await addDoc(collection(db, 'lessons'), {
-        ...lesson,
+        title: lesson.title,
+        subject: lesson.subject,
+        quarter: lesson.quarter || 1,
+        isReview: lesson.isReview || false,
+        isBJB: lesson.isBJB || false,
+        grade: 8,
+        slides: normalizedSlides,
         teacherId: currentUser.uid,
         createdAt: serverTimestamp(),
-        isTemplate: true,
-        grade: 8
+        isTemplate: true
       });
     }
-    console.log(`✓ 8-сынып: ${LESSONS_8_GRADE.length} сабақ жүктелді`);
+    console.log('✓ 8-сынып: ' + LESSONS_8_GRADE.length + ' сабақ жүктелді');
   } catch(e) {
     console.error('Шаблон жүктеу қатесі:', e.message);
   }
@@ -968,7 +1030,22 @@ async function loadGrade8Templates() {
 function renderLessonGrid() {
   const grid = document.getElementById('lesson-grid');
   const newBtn = `<div class="new-lesson-btn" onclick="createNewLesson()"><div class="plus-icon">+</div>Жаңа сабақ жасау</div>`;
-  let cards = lessons.map(l => `
+
+  // Сабақтарды реттеу: тоқсан → БЖБ/қайталау → параграф нөмірі
+  const sorted = [...lessons].sort((a, b) => {
+    const qa = a.quarter || 0, qb = b.quarter || 0;
+    if (qa !== qb) return qa - qb;
+    // Параграф нөмірін атауынан алу
+    const numA = parseInt((a.title || '').match(/§(\d+)/)?.[1] || '999');
+    const numB = parseInt((b.title || '').match(/§(\d+)/)?.[1] || '999');
+    // Қайталау және БЖБ — соңына
+    const isSpecialA = a.isReview || a.isBJB ? 1 : 0;
+    const isSpecialB = b.isReview || b.isBJB ? 1 : 0;
+    if (isSpecialA !== isSpecialB) return isSpecialA - isSpecialB;
+    return numA - numB;
+  });
+
+  let cards = sorted.map(l => `
     <div class="lesson-card" style="position:relative;" onclick="openLesson('${l.id}')">
       <button onclick="event.stopPropagation();deleteLesson('${l.id}', this)" title="Өшіру"
         style="position:absolute;top:10px;right:10px;background:rgba(244,63,94,0.15);border:1px solid rgba(244,63,94,0.3);
@@ -978,6 +1055,9 @@ function renderLessonGrid() {
       <div class="lesson-card-meta">
         <span class="badge badge-blue">${(l.slides||[]).length} слайд</span>
         <span class="badge badge-green">${l.subject || 'Физика'}</span>
+        ${l.quarter ? `<span class="badge" style="background:rgba(124,58,237,0.2);color:#a78bfa;border:1px solid rgba(124,58,237,0.3)">${l.quarter}-тоқсан</span>` : ''}
+        ${l.isBJB ? `<span class="badge" style="background:rgba(234,179,8,0.2);color:#fbbf24;border:1px solid rgba(234,179,8,0.3)">БЖБ</span>` : ''}
+        ${l.isReview ? `<span class="badge" style="background:rgba(16,185,129,0.2);color:#34d399;border:1px solid rgba(16,185,129,0.3)">Қайталау</span>` : ''}
       </div>
     </div>
   `).join('');
@@ -2306,14 +2386,30 @@ function renderStudentQuestion(slides, slideIndex) {
     if (slide.type === 'kahoot') {
       html += `<div class="kahoot-timer" id="student-timer">${slide.timer||20}</div>`;
     }
-    html += `<div class="answer-options">`;
-    (slide.options||[]).forEach((opt,i) => {
-      html += `<button class="answer-btn ${colors[i]}" onclick="submitAnswer('${opt}', ${slideIndex})" data-idx="${i}">
-        <span style="width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-weight:900;">${labels[i]}</span>
-        ${opt}
-      </button>`;
-    });
-    html += `</div>`;
+    // Бірнеше сұрақ бар болса (allQuestions)
+    if (slide.allQuestions && slide.allQuestions.length > 1) {
+      const qIdx = window._multiQIdx || 0;
+      const mq = slide.allQuestions[qIdx];
+      html += `<div style="font-size:0.8rem;color:#94a3b8;margin-bottom:6px;">${qIdx+1}/${slide.allQuestions.length} сұрақ</div>`;
+      html += `<div class="question-card" style="margin-bottom:12px;"><div class="q-title">${mq.q||''}</div></div>`;
+      html += `<div class="answer-options">`;
+      (mq.options||[]).forEach((opt,i) => {
+        html += `<button class="answer-btn ${colors[i]}" onclick="submitMultiAnswer('${opt}',${i},${qIdx},${slideIndex})" data-idx="${i}">
+          <span style="width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-weight:900;">${labels[i]}</span>
+          ${opt}
+        </button>`;
+      });
+      html += `</div>`;
+    } else {
+      html += `<div class="answer-options">`;
+      (slide.options||[]).forEach((opt,i) => {
+        html += `<button class="answer-btn ${colors[i]}" onclick="submitAnswer('${opt}', ${slideIndex})" data-idx="${i}">
+          <span style="width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-weight:900;">${labels[i]}</span>
+          ${opt}
+        </button>`;
+      });
+      html += `</div>`;
+    }
   }
 
   if (slide.type === 'open') {
@@ -2504,6 +2600,39 @@ window.submitAnswer = async function(answer, slideIndex) {
     studentName, answer, slideIndex, answeredAt: serverTimestamp()
   });
   showAnswered();
+};
+
+window.submitMultiAnswer = async function(answer, optionIndex, qIdx, slideIndex) {
+  document.querySelectorAll('.answer-btn').forEach(b => b.disabled = true);
+  if (!window._multiAnswers) window._multiAnswers = {};
+  if (!window._multiAnswers[slideIndex]) window._multiAnswers[slideIndex] = [];
+  window._multiAnswers[slideIndex].push({ q: qIdx, a: answer });
+  const slide = currentSlide;
+  const allQ = slide.allQuestions || [];
+  const nextIdx = qIdx + 1;
+  if (nextIdx < allQ.length) {
+    window._multiQIdx = nextIdx;
+    const q = allQ[nextIdx];
+    const container = document.getElementById('student-view');
+    if (container) {
+      const opts = (q.options || []).map((o, i) =>
+        `<button class="answer-btn" onclick="submitMultiAnswer('${o.replace(/'/g,"\\'")}',${i},${nextIdx},${slideIndex})">${o}</button>`
+      ).join('');
+      container.querySelector('.question-text') && (container.querySelector('.question-text').textContent = `${nextIdx+1}/${allQ.length}: ${q.q}`);
+      const btnArea = container.querySelector('.answer-options');
+      if (btnArea) btnArea.innerHTML = opts;
+      else container.innerHTML = `<div class="student-question"><p class="question-text">${nextIdx+1}/${allQ.length}: ${q.q}</p><div class="answer-options">${opts}</div></div>`;
+    }
+  } else {
+    const answers = window._multiAnswers[slideIndex] || [];
+    const summary = answers.map(a => a.a).join(' | ');
+    await setDoc(doc(db, 'sessions', studentSessionId, 'answers', `${studentName}_${slideIndex}`), {
+      studentName, answer: summary, slideIndex, answeredAt: serverTimestamp()
+    });
+    window._multiAnswers[slideIndex] = [];
+    window._multiQIdx = 0;
+    showAnswered();
+  }
 };
 
 window.submitOpenAnswer = async function(slideIndex) {
