@@ -1452,6 +1452,185 @@ const LESSONS_8_GRADE = [
 ]}
 ];
 
+
+// ===== ҚОСЫМША ШАБЛОНДАР (барлық мұғалімге, бар аккаунттарға да қосылады) =====
+// Жаңа шаблон қосу: осы тізімге жаңа key-мен объект қосыңыз.
+const EXTRA_TEMPLATES = [
+ {
+  "key": "elektrlenu_jup_test",
+  "title": "Жұптық тест: Зарядты анықта (8-сынып, электрлену)",
+  "subject": "Физика",
+  "quarter": 2,
+  "slides": [
+   {
+    "type": "test",
+    "title": "Шыны таяқшаны жібекке үйкегенде шыны қандай заряд алады?",
+    "body": "Жұп болып талқылап, бір жауапты таңдаңдар.",
+    "options": [
+     "Теріс",
+     "Оң",
+     "Бейтарап қалады",
+     "Екі түрлі заряд алады"
+    ],
+    "correct": 1,
+    "timer": 20,
+    "stars": 0,
+    "pairs": [
+     {
+      "left": "",
+      "right": ""
+     }
+    ]
+   },
+   {
+    "type": "test",
+    "title": "Ілулі екі шар бір-бірінен тебілді. Олардың зарядтары қандай?",
+    "body": "Жұп болып талқылап, бір жауапты таңдаңдар.",
+    "options": [
+     "Әр аттас",
+     "Біреуі бейтарап",
+     "Аттас",
+     "Екеуі де бейтарап"
+    ],
+    "correct": 2,
+    "timer": 20,
+    "stars": 0,
+    "pairs": [
+     {
+      "left": "",
+      "right": ""
+     }
+    ]
+   },
+   {
+    "type": "test",
+    "title": "Электроскоптың жапырақшалары неге ашылады?",
+    "body": "Жұп болып талқылап, бір жауапты таңдаңдар.",
+    "options": [
+     "Аттас зарядталып, бір-бірін тебеді",
+     "Әр аттас зарядталып, бір-бірін тартады",
+     "Ауа ағыны итереді",
+     "Ауырлық күші азаяды"
+    ],
+    "correct": 0,
+    "timer": 20,
+    "stars": 0,
+    "pairs": [
+     {
+      "left": "",
+      "right": ""
+     }
+    ]
+   },
+   {
+    "type": "test",
+    "title": "Металл қасықты қолмен ұстап жүнге үйкесе, ол неге электрленбейді?",
+    "body": "Жұп болып талқылап, бір жауапты таңдаңдар.",
+    "options": [
+     "Металл ешқашан заряд алмайды",
+     "Жүн электрленбейді",
+     "Металл — диэлектрик",
+     "Металл — өткізгіш, заряд қол арқылы жерге кетеді"
+    ],
+    "correct": 3,
+    "timer": 20,
+    "stars": 0,
+    "pairs": [
+     {
+      "left": "",
+      "right": ""
+     }
+    ]
+   },
+   {
+    "type": "sort",
+    "title": "Электрлену қалай жүреді?",
+    "body": "Эбонит таяқша мен жүн. Қадамдарды дұрыс ретпен орналастырыңдар.",
+    "instruction": "Қадамдарды дұрыс ретпен орналастырыңдар",
+    "sortItems": [
+     "Эбонит таяқшаны жүнге үйкейміз",
+     "Электрондар жүннен эбонитке өтеді",
+     "Эбонит теріс, жүн оң зарядталады",
+     "Жүн бен эбонит бір-бірін тартады"
+    ],
+    "options": [
+     "",
+     "",
+     "",
+     ""
+    ],
+    "correct": 0,
+    "timer": 20,
+    "stars": 0,
+    "pairs": [
+     {
+      "left": "",
+      "right": ""
+     }
+    ]
+   },
+   {
+    "type": "problem",
+    "title": "Таяқшаға 5·10¹⁰ электрон өтті. Таяқшаның заряды қанша нанокулон?",
+    "body": "q = N·e формуласын қолданыңдар. 1 нКл = 10⁻⁹ Кл. Жауапты тек санмен жазыңдар (модулі, нКл).",
+    "given": "N = 5·10¹⁰\ne = 1,6·10⁻¹⁹ Кл",
+    "find": "Таяқшаның заряды q — ? (нКл)",
+    "answerNum": "8",
+    "options": [
+     "",
+     "",
+     "",
+     ""
+    ],
+    "correct": 0,
+    "timer": 20,
+    "stars": 0,
+    "pairs": [
+     {
+      "left": "",
+      "right": ""
+     }
+    ]
+   }
+  ]
+ }
+];
+
+let extraTemplatesSyncing = false;
+async function syncExtraTemplates(existing) {
+  if (extraTemplatesSyncing || !currentUser) return;
+  extraTemplatesSyncing = true;
+  try {
+    for (const t of EXTRA_TEMPLATES) {
+      const flag = 'fizsmart_tpl_' + t.key + '_' + currentUser.uid;
+      let done = false;
+      try { done = localStorage.getItem(flag) === '1'; } catch(e) {}
+      if (done) continue;
+      const already = existing.some(l => l.templateKey === t.key || l.title === t.title);
+      if (!already) {
+        await setDoc(doc(db, 'lessons', 'tpl_' + t.key + '_' + currentUser.uid), {
+          title: t.title,
+          subject: t.subject,
+          quarter: t.quarter || 1,
+          isReview: false,
+          isBJB: false,
+          grade: 8,
+          slides: JSON.parse(JSON.stringify(t.slides)),
+          teacherId: currentUser.uid,
+          createdAt: serverTimestamp(),
+          isTemplate: true,
+          templateKey: t.key
+        });
+      }
+      try { localStorage.setItem(flag, '1'); } catch(e) {}
+    }
+  } catch(e) {
+    console.error('Қосымша шаблон қатесі:', e.message);
+  } finally {
+    extraTemplatesSyncing = false;
+  }
+}
+
 // ===== LESSONS =====
 async function loadLessons() {
   const q = query(collection(db, 'lessons'), where('teacherId', '==', currentUser.uid));
@@ -1463,6 +1642,9 @@ async function loadLessons() {
     if (lessons.length === 0) {
       await loadGrade8Templates();
     }
+
+    // Қосымша шаблондар (мысалы, жұптық тест) — әр мұғалімге бір рет
+    syncExtraTemplates(lessons);
 
     renderLessonGrid();
   });
